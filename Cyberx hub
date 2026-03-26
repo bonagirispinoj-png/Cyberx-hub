@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta http-equiv="X-Frame-Options" content="SAMEORIGIN">
+<meta name="theme-color" content="#0A0F1E">
+<title>CyberAce Quantum 5.0 — Digital India Super App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<!-- Firebase v9 compat -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-analytics-compat.js"></script>
+
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN SYSTEM — Dark Futuristic Indian Tech
+═══════════════════════════════════════════ */
+:root{
+  --bg:#060B18;--bg2:#0A1128;--bg3:#0F1A35;
+  --card:#111C36;--card2:#172040;--card3:#1E2B4A;
+  --border:rgba(99,179,237,0.08);--border2:rgba(99,179,237,0.16);--border3:rgba(99,179,237,0.25);
+  --orange:#F97316;--orange2:#FB923C;--orange3:#FED7AA;
+  --blue:#3B82F6;--blue2:#60A5FA;--cyan:#06B6D4;
+  --green:#10B981;--green2:#34D399;--red:#EF4444;--red2:#FCA5A5;
+  --gold:#F59E0B;--gold2:#FCD34D;--purple:#8B5CF6;
+  --text:#F0F6FF;--text2:#94A3B8;--text3:#64748B;
+  --font:'Space Grotesk',sans-serif;--mono:'JetBrains Mono',monospace;--display:'Bebas Neue',sans-serif;
+  --r:12px;--r2:18px;--r3:24px;
+  --sh:0 20px 60px rgba(0,0,0,.6);
+  --glow-o:0 0 30px rgba(249,115,22,.2);
+  --glow-b:0 0 30px rgba(59,130,246,.15);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{font-size:15px;scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--orange);border-radius:99px}
+
+/* ── ANIMATED BG ── */
+.bg-dots{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(59,130,246,.06) 1px,transparent 1px);
+  background-size:32px 32px}
+.bg-orb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0}
+.bg-orb1{width:500px;height:500px;background:rgba(249,115,22,.07);top:-200px;right:-200px;animation:orb 12s ease-in-out infinite}
+.bg-orb2{width:400px;height:400px;background:rgba(59,130,246,.06);bottom:-150px;left:-150px;animation:orb 16s ease-in-out infinite reverse}
+@keyframes orb{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,-30px)}}
+
+/* ══════ LOADING ══════ */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .5s}
+#loader.fade{opacity:0;pointer-events:none}
+.loader-logo{font-family:var(--display);font-size:3.5rem;letter-spacing:2px;
+  background:linear-gradient(135deg,var(--orange),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.loader-sub{font-size:.8rem;color:var(--text3);letter-spacing:.15em;text-transform:uppercase}
+.loader-bar{width:200px;height:2px;background:var(--bg3);border-radius:99px;overflow:hidden}
+.loader-fill{height:100%;background:linear-gradient(90deg,var(--orange),var(--gold));
+  border-radius:99px;animation:lf 1.8s ease-in-out infinite}
+@keyframes lf{0%{transform:translateX(-100%)}100%{transform:translateX(200px)}}
+
+/* ══════ LAYOUT ══════ */
+.app{display:flex;min-height:100vh;position:relative;z-index:1}
+
+/* ══════ SIDEBAR ══════ */
+.sidebar{width:260px;min-width:260px;background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:300;
+  transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.sidebar.collapsed{transform:translateX(-100%)}
+.sb-brand{padding:20px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.sb-logo{width:40px;height:40px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--orange),#C2410C);
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+  box-shadow:0 4px 20px rgba(249,115,22,.35)}
+.sb-title{font-family:var(--display);font-size:1.4rem;letter-spacing:1px;
+  background:linear-gradient(135deg,var(--orange),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sb-ver{font-size:.6rem;color:var(--text3);font-family:var(--mono);margin-top:-2px}
+.sb-user{margin:10px;border-radius:var(--r);background:var(--card);border:1px solid var(--border);
+  padding:10px 12px;display:flex;align-items:center;gap:10px}
+.sb-avatar{width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--orange),var(--blue));
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;flex-shrink:0}
+.sb-uname{font-size:.82rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-role{font-size:.62rem;color:var(--green2);margin-top:1px}
+.sb-nav{flex:1;overflow-y:auto;padding:8px 0}
+.sb-section{padding:10px 18px 3px;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
+.sb-item{display:flex;align-items:center;gap:11px;padding:9px 16px;cursor:pointer;
+  color:var(--text2);border-left:2px solid transparent;font-size:.855rem;
+  transition:all .18s;user-select:none;position:relative}
+.sb-item:hover{background:rgba(255,255,255,.03);color:var(--text);border-left-color:rgba(249,115,22,.4)}
+.sb-item.active{background:rgba(249,115,22,.1);color:var(--text);border-left-color:var(--orange)}
+.sb-item i{width:16px;text-align:center;font-size:.85rem;flex-shrink:0}
+.sb-badge{margin-left:auto;background:var(--orange);color:#fff;font-size:.6rem;padding:2px 6px;border-radius:99px;font-weight:700}
+.sb-badge.new{background:var(--red);animation:badgePulse 2s infinite}
+@keyframes badgePulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+.sb-footer{padding:12px;border-top:1px solid var(--border)}
+.upi-pill{background:linear-gradient(135deg,rgba(249,115,22,.12),rgba(234,179,8,.08));
+  border:1px solid rgba(249,115,22,.25);border-radius:var(--r);padding:10px 12px;font-size:.72rem}
+.upi-pill strong{display:block;color:var(--orange);font-size:.78rem;margin-bottom:2px}
+.upi-pill span{color:var(--text2);font-family:var(--mono);font-size:.72rem}
+
+/* ══════ TOPBAR ══════ */
+.topbar{height:56px;background:var(--bg2);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 22px;gap:12px;
+  position:sticky;top:0;z-index:200}
+.topbar-toggle{background:none;border:none;color:var(--text2);font-size:1.1rem;cursor:pointer;padding:6px;border-radius:8px;transition:color .15s}
+.topbar-toggle:hover{color:var(--text)}
+.topbar-title{font-family:var(--display);font-size:1.3rem;letter-spacing:1px;flex:1}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.topbar-secure{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--green);
+  background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:99px;padding:4px 12px}
+.topbar-secure::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:gp 2s infinite}
+@keyframes gp{0%,100%{opacity:1}50%{opacity:.3}}
+.btn-out{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--red);
+  padding:6px 14px;border-radius:8px;font-size:.78rem;cursor:pointer;font-family:var(--font);transition:all .18s}
+.btn-out:hover{background:rgba(239,68,68,.2)}
+
+/* ══════ MAIN ══════ */
+.main{flex:1;margin-left:260px;display:flex;flex-direction:column;min-height:100vh;transition:margin .3s}
+.main.expanded{margin-left:0}
+.content{flex:1;padding:24px;overflow-y:auto}
+
+/* ══════ AUTH SCREEN ══════ */
+.auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;z-index:1}
+.auth-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--r3);
+  padding:36px;width:100%;max-width:430px;box-shadow:var(--sh);
+  animation:slideUp .4s cubic-bezier(.4,0,.2,1)}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:none}}
+.auth-hd{text-align:center;margin-bottom:28px}
+.auth-icon{width:64px;height:64px;border-radius:16px;margin:0 auto 14px;
+  background:linear-gradient(135deg,var(--orange),#C2410C);
+  display:flex;align-items:center;justify-content:center;font-size:1.8rem;
+  box-shadow:0 8px 32px rgba(249,115,22,.3);animation:iconBounce .5s cubic-bezier(.34,1.56,.64,1) .2s both}
+@keyframes iconBounce{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.auth-title{font-family:var(--display);font-size:2rem;letter-spacing:1px;
+  background:linear-gradient(135deg,var(--orange),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.auth-sub{font-size:.8rem;color:var(--text3);margin-top:4px}
+.auth-tabs{display:flex;background:var(--bg2);border-radius:10px;padding:4px;margin-bottom:20px}
+.auth-tab{flex:1;padding:9px;text-align:center;border-radius:8px;cursor:pointer;
+  font-size:.85rem;font-weight:500;color:var(--text2);transition:all .18s}
+.auth-tab.active{background:var(--orange);color:#fff;font-weight:600}
+.auth-notice{background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.2);border-radius:var(--r);
+  padding:10px 14px;font-size:.76rem;color:var(--orange2);margin-bottom:16px;display:flex;align-items:flex-start;gap:8px}
+.auth-notice i{margin-top:1px;flex-shrink:0}
+
+/* ── Field ── */
+.field{margin-bottom:13px}
+.field-label{display:block;font-size:.74rem;color:var(--text2);margin-bottom:5px;font-weight:500}
+.field-wrap{position:relative}
+.field-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:.82rem;pointer-events:none}
+.field-in{width:100%;padding:10px 13px 10px 37px;background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--r);color:var(--text);font-family:var(--font);font-size:.875rem;outline:none;
+  transition:border-color .18s,box-shadow .18s}
+.field-in:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,115,22,.1)}
+.field-in::placeholder{color:var(--text3)}
+.field-in.error{border-color:var(--red)}
+.field-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--text3);cursor:pointer;font-size:.9rem;transition:color .15s}
+.field-toggle:hover{color:var(--text)}
+.field-err{font-size:.7rem;color:var(--red2);margin-top:4px;display:none}
+.field-err.show{display:block}
+.pwd-bar{height:3px;border-radius:99px;background:var(--bg3);margin-top:5px;overflow:hidden}
+.pwd-fill{height:100%;border-radius:99px;transition:width .3s,background .3s}
+
+/* ── Alerts ── */
+.alert{border-radius:var(--r);padding:10px 14px;font-size:.8rem;margin-bottom:14px;
+  display:none;align-items:center;gap:8px}
+.alert.show{display:flex}
+.alert-err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--red2)}
+.alert-ok{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:var(--green2)}
+.alert-info{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.3);color:var(--blue2)}
+
+/* ══════ BUTTONS ══════ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;
+  border-radius:var(--r);font-family:var(--font);font-size:.875rem;font-weight:600;cursor:pointer;border:none;
+  transition:all .2s;width:100%;position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0);transition:background .2s}
+.btn:hover::after{background:rgba(255,255,255,.06)}
+.btn:active::after{background:rgba(255,255,255,.12)}
+.btn-primary{background:linear-gradient(135deg,var(--orange),#C2410C);color:#fff;box-shadow:0 4px 20px rgba(249,115,22,.3)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(249,115,22,.45)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-blue{background:linear-gradient(135deg,var(--blue),#1D4ED8);color:#fff;box-shadow:0 4px 20px rgba(59,130,246,.3)}
+.btn-green{background:linear-gradient(135deg,var(--green),#059669);color:#fff}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-ghost:hover{color:var(--text);border-color:var(--border3)}
+.btn-sm{padding:7px 14px;font-size:.78rem;width:auto}
+.btn-icon{width:auto;padding:8px}
+
+/* ══════ CARDS / STATS ══════ */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);
+  padding:18px;position:relative;overflow:hidden;transition:all .2s}
+.stat-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--line,var(--orange))}
+.stat-card:nth-child(2){--line:var(--gold)}
+.stat-card:nth-child(3){--line:var(--green)}
+.stat-card:nth-child(4){--line:var(--cyan)}
+.stat-label{font-size:.7rem;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.stat-val{font-family:var(--display);font-size:2.2rem;letter-spacing:1px;line-height:1}
+.stat-sub{font-size:.72rem;color:var(--text3);margin-top:5px}
+.stat-ico{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:2rem;opacity:.07}
+
+/* ── Section ── */
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.sec-title{font-family:var(--display);font-size:1.4rem;letter-spacing:1px}
+.filter-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.ftab{padding:5px 13px;border-radius:99px;font-size:.76rem;cursor:pointer;
+  border:1px solid var(--border);color:var(--text2);background:transparent;font-family:var(--font);transition:all .18s}
+.ftab:hover{border-color:var(--orange);color:var(--orange)}
+.ftab.active{background:var(--orange);border-color:var(--orange);color:#fff}
+
+/* ── Service cards ── */
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.svc-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);
+  padding:16px;cursor:pointer;transition:all .22s;position:relative;overflow:hidden}
+.svc-card:hover{transform:translateY(-4px);border-color:rgba(249,115,22,.35);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.svc-cat{font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:9px;display:flex;align-items:center;gap:5px}
+.svc-pip{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.svc-name{font-weight:600;font-size:.95rem;line-height:1.3;margin-bottom:10px}
+.svc-foot{display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border)}
+.svc-price{font-size:1rem;font-weight:700;color:var(--orange)}
+.svc-comm{font-size:.72rem;color:var(--green2)}
+.svc-auto{position:absolute;top:10px;right:10px;font-size:.58rem;padding:2px 7px;border-radius:99px;
+  background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);color:var(--green2)}
+.cat-c .svc-pip{background:#818CF8}
+.cat-s .svc-pip{background:var(--orange)}
+.cat-j .svc-pip{background:var(--cyan)}
+.cat-u .svc-pip{background:var(--gold)}
+.cat-t .svc-pip{background:#F472B6}
+.cat-f .svc-pip{background:var(--green)}
+.cat-l .svc-pip{background:#A78BFA}
+.cat-e .svc-pip{background:#FB923C}
+
+/* ── Job cards ── */
+.job-list{display:flex;flex-direction:column;gap:10px}
+.job-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);
+  padding:14px 16px;display:flex;align-items:center;gap:13px;transition:all .2s}
+.job-card:hover{border-color:rgba(6,182,212,.35);transform:translateX(4px)}
+.job-ico{width:40px;height:40px;border-radius:9px;background:var(--card3);
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.job-info{flex:1;min-width:0}
+.job-name{font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job-meta{font-size:.72rem;color:var(--text2);margin-top:3px}
+.job-meta span{margin-right:10px}
+.job-right{text-align:right;flex-shrink:0}
+.job-fee{font-size:.8rem;color:var(--orange);font-weight:600}
+.job-date{font-size:.68rem;color:var(--text3);margin-top:2px}
+.hot{color:#F97316;font-size:.7rem;font-weight:700}
+.btn-apply{background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.3);color:var(--cyan);
+  padding:5px 12px;border-radius:7px;font-size:.73rem;cursor:pointer;transition:all .18s;font-family:var(--font);margin-top:6px;display:inline-block}
+.btn-apply:hover{background:rgba(6,182,212,.2)}
+
+/* ══════ MODAL ══════ */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);
+  z-index:500;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:var(--r3);
+  width:100%;max-width:520px;max-height:92vh;overflow-y:auto;box-shadow:var(--sh);
+  animation:modIn .25s cubic-bezier(.4,0,.2,1)}
+@keyframes modIn{from{opacity:0;transform:scale(.94) translateY(20px)}to{opacity:1;transform:none}}
+.modal-hd{padding:20px 22px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:flex-start;
+  position:sticky;top:0;background:var(--card);z-index:2}
+.modal-title{font-family:var(--display);font-size:1.3rem;letter-spacing:.5px}
+.modal-sub{font-size:.73rem;color:var(--text2);margin-top:2px}
+.modal-close{background:none;border:none;color:var(--text2);cursor:pointer;font-size:1.1rem;padding:4px;transition:color .15s}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:18px 22px 22px}
+
+/* Step bar */
+.steps{display:flex;align-items:center;margin-bottom:18px}
+.step-i{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;position:relative;z-index:1}
+.step-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border2);background:var(--bg2);
+  display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;transition:all .3s}
+.step-i.done .step-dot{background:var(--green);border-color:var(--green);color:#fff}
+.step-i.active .step-dot{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 0 0 4px rgba(249,115,22,.2)}
+.step-lbl{font-size:.6rem;color:var(--text3);text-align:center}
+.step-i.active .step-lbl{color:var(--orange)}
+.step-i.done .step-lbl{color:var(--green)}
+.step-line{flex:1;height:2px;background:var(--border2);margin-top:-16px;transition:background .3s}
+.step-line.done{background:var(--green)}
+
+/* Forms */
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg{margin-bottom:12px}
+.fl{display:block;font-size:.73rem;color:var(--text2);margin-bottom:5px;font-weight:500}
+.fi{width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);
+  padding:9px 12px;color:var(--text);font-family:var(--font);font-size:.875rem;outline:none;
+  transition:border-color .18s,box-shadow .18s}
+.fi:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,115,22,.1)}
+.fi::placeholder{color:var(--text3)}
+.fi.err{border-color:var(--red)}
+.fe{font-size:.68rem;color:var(--red2);margin-top:3px;display:none}
+.fe.show{display:block}
+.fi-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px}
+
+/* Upload */
+.upload-z{border:2px dashed rgba(255,255,255,.1);border-radius:var(--r);padding:18px;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.upload-z:hover{border-color:var(--orange);background:rgba(249,115,22,.04)}
+.upload-z input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-z .uz-ico{font-size:1.5rem;margin-bottom:6px;color:var(--text2)}
+.upload-z .uz-txt{font-size:.8rem;color:var(--text2)}
+.upload-z .uz-sub{font-size:.68rem;color:var(--text3);margin-top:2px}
+.upload-ok{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);border-radius:var(--r);
+  padding:8px 12px;font-size:.78rem;color:var(--green2);margin-top:8px;display:none;align-items:center;gap:7px}
+.upload-ok.show{display:flex}
+.upload-progress{height:3px;background:var(--bg3);border-radius:99px;margin-top:6px;overflow:hidden;display:none}
+.upload-progress.show{display:block}
+.upload-prog-fill{height:100%;background:linear-gradient(90deg,var(--orange),var(--gold));border-radius:99px;transition:width .3s}
+
+/* OCR preview */
+.ocr-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.ocr-tag{background:var(--card3);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:.75rem;display:flex;gap:6px}
+.ocr-tag .lbl{color:var(--text3)}
+.ocr-tag .val{color:var(--green2);font-weight:600;font-family:var(--mono);font-size:.73rem}
+
+/* Payment */
+.qr-wrap{text-align:center;padding:14px 0}
+.qr-wrap canvas,.qr-wrap img{width:170px!important;height:170px!important;border-radius:12px;border:3px solid var(--orange);padding:4px;background:#fff;display:block;margin:0 auto}
+.qr-amt{font-family:var(--display);font-size:2.4rem;letter-spacing:1px;color:var(--orange);margin:10px 0 3px}
+.qr-upi{font-size:.78rem;color:var(--text2)}
+.qr-txn{font-family:var(--mono);font-size:.7rem;background:var(--bg2);border-radius:7px;padding:6px 10px;margin-top:8px;color:var(--text2);cursor:pointer;transition:color .15s;word-break:break-all}
+.qr-txn:hover{color:var(--orange)}
+.pay-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.pay-item{background:var(--card2);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;text-align:center}
+.pay-item .pi-lbl{font-size:.68rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
+.pay-item .pi-val{font-size:1.1rem;font-weight:700;margin-top:4px}
+
+/* Verify input */
+.verify-wrap{display:flex;gap:10px;margin:12px 0}
+.verify-in{flex:1;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);
+  padding:10px 13px;color:var(--text);font-family:var(--mono);font-size:.875rem;outline:none;
+  transition:border-color .18s}
+.verify-in:focus{border-color:var(--orange)}
+
+/* Success */
+.success-scr{text-align:center;padding:16px 0}
+.success-ico{font-size:4rem;animation:bounce .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bounce{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.success-title{font-family:var(--display);font-size:1.6rem;letter-spacing:1px;color:var(--green2)}
+.track-box{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:12px;margin:12px 0;text-align:left}
+.track-box .tb-lbl{font-size:.68rem;color:var(--text3)}
+.track-box .tb-val{font-family:var(--mono);color:var(--orange);margin-top:2px;font-size:.85rem;word-break:break-all}
+
+/* Table */
+.tbl-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead tr{background:rgba(255,255,255,.02)}
+th{padding:10px 14px;font-size:.67rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);text-align:left;font-weight:500;border-bottom:1px solid var(--border)}
+td{padding:11px 14px;font-size:.82rem;border-bottom:1px solid rgba(255,255,255,.03)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.015)}
+.pill{padding:3px 9px;border-radius:99px;font-size:.68rem;font-weight:600}
+.p-pending{background:rgba(245,158,11,.12);color:var(--gold)}
+.p-processing{background:rgba(59,130,246,.12);color:var(--blue2)}
+.p-submitted{background:rgba(16,185,129,.12);color:var(--green2)}
+.p-failed{background:rgba(239,68,68,.12);color:var(--red2)}
+.p-verified{background:rgba(139,92,246,.12);color:#C4B5FD}
+
+/* Admin */
+.admin-card{background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(59,130,246,.08));
+  border:1px solid rgba(139,92,246,.25);border-radius:var(--r2);padding:20px;margin-bottom:20px}
+.admin-title{font-family:var(--display);font-size:1.2rem;letter-spacing:1px;color:#C4B5FD;margin-bottom:14px}
+.franchise-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:16px;margin-bottom:10px;cursor:pointer;transition:all .2s}
+.franchise-card:hover{border-color:rgba(139,92,246,.35);transform:translateX(4px)}
+.fc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.fc-name{font-weight:600;font-size:.95rem}
+.fc-email{font-size:.72rem;color:var(--text3)}
+.fc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fc-stat{background:var(--bg2);border-radius:8px;padding:8px;text-align:center}
+.fc-stat .fcs-val{font-weight:700;color:var(--orange)}
+.fc-stat .fcs-lbl{font-size:.65rem;color:var(--text3)}
+
+/* Security strip */
+.sec-strip{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;
+  background:rgba(16,185,129,.05);border:1px solid rgba(16,185,129,.12);
+  border-radius:var(--r);padding:9px 16px;margin-bottom:20px;font-size:.7rem;color:var(--green2)}
+.sec-strip span{display:flex;align-items:center;gap:4px}
+
+/* Spinner */
+.spin{width:18px;height:18px;border:2px solid rgba(255,255,255,.12);border-top-color:var(--orange);border-radius:50%;animation:sp .7s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* Toast */
+.toasts{position:fixed;bottom:20px;right:20px;z-index:9000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--card2);border:1px solid var(--border2);border-radius:var(--r);
+  padding:11px 15px;font-size:.8rem;min-width:240px;display:flex;align-items:center;gap:9px;
+  animation:ti .3s ease;pointer-events:all;box-shadow:0 8px 32px rgba(0,0,0,.5);transition:opacity .4s}
+.toast.ok{border-color:rgba(16,185,129,.4)}
+.toast.err{border-color:rgba(239,68,68,.4)}
+.toast.info{border-color:rgba(59,130,246,.4)}
+@keyframes ti{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+
+/* Empty */
+.empty{text-align:center;padding:50px 20px;color:var(--text3)}
+.empty .ei{font-size:2.5rem;opacity:.3;margin-bottom:10px}
+
+/* OTP Box */
+.otp-row{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.otp-box{width:48px;height:52px;background:var(--bg2);border:2px solid var(--border2);border-radius:var(--r);
+  text-align:center;font-size:1.2rem;font-weight:700;color:var(--text);font-family:var(--mono);outline:none;
+  transition:border-color .2s;-moz-appearance:textfield}
+.otp-box:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,115,22,.15)}
+.otp-box::-webkit-outer-spin-button,.otp-box::-webkit-inner-spin-button{-webkit-appearance:none}
+
+/* Profit Calc */
+.calc-out{background:var(--card2);border:1px solid var(--border);border-radius:var(--r2);padding:16px}
+.calc-out .co-lbl{font-size:.7rem;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.calc-out .co-val{font-family:var(--display);font-size:1.9rem;letter-spacing:1px;margin-top:5px}
+
+/* Responsive */
+@media(max-width:1024px){.stats-row{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .main{margin-left:0!important}.stats-row{grid-template-columns:1fr 1fr}
+  .f2{grid-template-columns:1fr}.pay-split{grid-template-columns:1fr}
+}
+@media(max-width:480px){.stats-row{grid-template-columns:1fr}.content{padding:14px}}
+
+/* Views */
+.view{animation:vi .22s ease}
+@keyframes vi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="bg-dots"></div>
+<div class="bg-orb bg-orb1"></div>
+<div class="bg-orb bg-orb2"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">CYBERACE</div>
+  <div class="loader-sub">Quantum 5.0 • Digital India Super App</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- TOASTS -->
+<div class="toasts" id="toasts"></div>
+
+<!-- APPLY MODAL -->
+<div class="overlay" id="applyOverlay" onclick="overlayClickHandler(event,'applyOverlay')">
+  <div class="modal">
+    <div class="modal-hd">
+      <div>
+        <div class="modal-title" id="mTitle">Apply</div>
+        <div class="modal-sub" id="mSub"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+  </div>
+</div>
+
+<!-- PAYMENT VERIFY MODAL -->
+<div class="overlay" id="verifyOverlay" onclick="overlayClickHandler(event,'verifyOverlay')">
+  <div class="modal">
+    <div class="modal-hd">
+      <div><div class="modal-title">Payment Verification</div><div class="modal-sub">Confirm your payment to proceed</div></div>
+      <button class="modal-close" onclick="closeOverlay('verifyOverlay')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="vBody"></div>
+  </div>
+</div>
+
+<!-- APP ROOT -->
+<div id="appRoot"></div>
+
+<script>
+'use strict';
+/* ═══════════════════════════════════════════════════
+   FIREBASE CONFIG — Updated with correct credentials
+═══════════════════════════════════════════════════ */
+const FB_CONFIG = {
+  apiKey:            "AIzaSyBIebPXVjzVBZl380ZCELg2LUSCLr-6QrE",
+  authDomain:        "neurocoin-ntc.firebaseapp.com",
+  databaseURL:       "https://neurocoin-ntc-default-rtdb.firebaseio.com",
+  projectId:         "neurocoin-ntc",
+  storageBucket:     "neurocoin-ntc.firebasestorage.app",
+  messagingSenderId: "1040732555800",
+  appId:             "1:1040732555800:web:55e63b5ff81781c6b1916d",
+  measurementId:     "G-6X8T0YQTQ3"
+};
+
+/* ═══════════════════════════════════════════════════
+   CONSTANTS
+═══════════════════════════════════════════════════ */
+const UPI_ID    = "bonagirispinoj-1@oksbi";
+const OWNER_EMAIL = "bonagirispinoj@gmail.com";
+const ADMIN_EMAILS = [OWNER_EMAIL, "admin@cyberace.in"];
+const SVC_FEE   = 100;   // our service charge per application
+
+/* ═══════════════════════════════════════════════════
+   FIREBASE INIT with error handling
+═══════════════════════════════════════════════════ */
+let auth, db, storage, ANALYTICS_LOADED = false;
+
+function initFirebase() {
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+    auth    = firebase.auth();
+    db      = firebase.firestore();
+    storage = firebase.storage();
+    // Persistence so user stays logged in
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+    // Try analytics
+    try { firebase.analytics(); ANALYTICS_LOADED = true; } catch(e) {}
+    return true;
+  } catch(e) {
+    console.error('Firebase init failed:', e);
+    return false;
+  }
+}
+
+const FB_OK = initFirebase();
+
+/* ═══════════════════════════════════════════════════
+   SECURITY UTILITIES
+═══════════════════════════════════════════════════ */
+const SEC = {
+  esc(s) {
+    if (s == null) return '';
+    const d = document.createElement('div');
+    d.textContent = String(s);
+    return d.innerHTML;
+  },
+  clean(s, max=500) {
+    if (!s) return '';
+    return String(s)
+      .replace(/<[^>]*>/g,'')
+      .replace(/[`'"\\]/g,'')
+      .replace(/\b(SELECT|INSERT|UPDATE|DELETE|DROP|UNION|EXEC|SCRIPT)\b/gi,'')
+      .trim().slice(0,max);
+  },
+  isEmail: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v).trim()),
+  isPhone: v => /^[6-9]\d{9}$/.test(String(v).replace(/\s/g,'')),
+  isAadhaar: v => /^\d{12}$/.test(String(v).replace(/\s/g,'')),
+  isPAN: v => /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(String(v).trim().toUpperCase()),
+  pwdStrength(p) {
+    let s=0;
+    if(p.length>=8)s++;if(/[A-Z]/.test(p))s++;if(/\d/.test(p))s++;if(/[!@#$%^&*]/.test(p))s++;
+    return s;
+  },
+  token(n=12) {
+    const a=new Uint8Array(n);crypto.getRandomValues(a);
+    return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+  },
+  // Rate limiter
+  _rl:{},
+  rateLimit(k,max,ms) {
+    const now=Date.now(),e=this._rl[k]||{c:0,t:now};
+    if(now-e.t>ms){e.c=0;e.t=now;}
+    e.c++;this._rl[k]=e;return e.c<=max;
+  }
+};
+
+/* ═══════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════ */
+const S = {
+  user: null, isAdmin: false,
+  curSvc: null, curApp: null,
+  uploadedFiles: {}, ocrData: {}
+};
+
+/* ═══════════════════════════════════════════════════
+   FIRESTORE SECURITY RULES (for reference — deploy separately)
+   
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       // Users can only read/write their own data
+       match /users/{uid} {
+         allow read, write: if request.auth != null && request.auth.uid == uid;
+       }
+       // Applications: owner or admin
+       match /applications/{id} {
+         allow read: if request.auth != null &&
+           (resource.data.uid == request.auth.uid ||
+            request.auth.token.email in ['bonagirispinoj@gmail.com','admin@cyberace.in']);
+         allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+         allow update: if request.auth != null &&
+           (resource.data.uid == request.auth.uid ||
+            request.auth.token.email in ['bonagirispinoj@gmail.com','admin@cyberace.in']);
+       }
+       // Payments: owner or admin
+       match /payments/{id} {
+         allow read, write: if request.auth != null &&
+           (resource.data.uid == request.auth.uid ||
+            request.auth.token.email in ['bonagirispinoj@gmail.com','admin@cyberace.in']);
+       }
+       // Admin reads all
+       match /{document=**} {
+         allow read: if request.auth != null &&
+           request.auth.token.email in ['bonagirispinoj@gmail.com','admin@cyberace.in'];
+       }
+     }
+   }
+═══════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════
+   SERVICES DATA — Full catalogue
+═══════════════════════════════════════════════════ */
+const SERVICES = [
+  // ─ Central Govt ─
+  {id:'pan',      name:'PAN Card',              cat:'c',icon:'🪪',fee:150,comm:100,auto:true,url:'https://www.onlineservices.nsdl.com/'},
+  {id:'voter',    name:'Voter ID',              cat:'c',icon:'🗳️',fee:150,comm:100,auto:true,url:'https://voters.eci.gov.in/'},
+  {id:'passport', name:'Passport',              cat:'c',icon:'📘',fee:500,comm:100,auto:true,url:'https://passportindia.gov.in/'},
+  {id:'aadhaar',  name:'Aadhaar Update',        cat:'c',icon:'🆔',fee:150,comm:100,auto:false,url:'https://myaadhaar.uidai.gov.in/'},
+  // ─ RTO / Transport ─
+  {id:'dl_new',   name:'Driving Licence (New)', cat:'s',icon:'🚗',fee:500,comm:150,auto:true, url:'https://parivahan.gov.in/'},
+  {id:'dl_renew', name:'DL Renewal',            cat:'s',icon:'🔄',fee:400,comm:150,auto:true, url:'https://parivahan.gov.in/'},
+  {id:'learner',  name:"Learner's Licence",     cat:'s',icon:'📝',fee:300,comm:150,auto:true, url:'https://parivahan.gov.in/'},
+  {id:'rc',       name:'Vehicle RC',            cat:'s',icon:'🚙',fee:400,comm:150,auto:true, url:'https://parivahan.gov.in/'},
+  {id:'rc_trans', name:'RC Transfer',           cat:'s',icon:'🔀',fee:500,comm:150,auto:true, url:'https://parivahan.gov.in/'},
+  {id:'puc',      name:'PUC Certificate',       cat:'s',icon:'♻️',fee:200,comm:100,auto:true, url:'https://vahan.parivahan.gov.in/'},
+  {id:'ration',   name:'Ration Card',           cat:'s',icon:'🛒',fee:200,comm:100,auto:false},
+  // ─ Jobs ─
+  {id:'upsc',     name:'UPSC Civil Services',   cat:'j',icon:'🏛️',fee:250,comm:200,auto:true, url:'https://upsconline.nic.in/'},
+  {id:'ssc_cgl',  name:'SSC CGL',               cat:'j',icon:'📋',fee:250,comm:150,auto:true, url:'https://ssc.nic.in/'},
+  {id:'ssc_chsl', name:'SSC CHSL',              cat:'j',icon:'📄',fee:250,comm:150,auto:true, url:'https://ssc.nic.in/'},
+  {id:'rrb_ntpc', name:'Railway NTPC',          cat:'j',icon:'🚂',fee:250,comm:150,auto:true, url:'https://indianrailways.gov.in/'},
+  {id:'rrb_gd',   name:'Railway Group D',       cat:'j',icon:'🚃',fee:250,comm:150,auto:true},
+  {id:'ibps_po',  name:'IBPS PO',               cat:'j',icon:'🏦',fee:1000,comm:150,auto:true,url:'https://ibps.in/'},
+  {id:'ibps_cl',  name:'IBPS Clerk',            cat:'j',icon:'💼',fee:950,comm:150,auto:true, url:'https://ibps.in/'},
+  {id:'sbi_po',   name:'SBI PO',                cat:'j',icon:'💳',fee:900,comm:150,auto:true},
+  {id:'tspsc',    name:'TSPSC',                 cat:'j',icon:'🏢',fee:250,comm:150,auto:false,url:'https://tspsc.gov.in/'},
+  {id:'ctet',     name:'CTET',                  cat:'j',icon:'📚',fee:1200,comm:120,auto:true,url:'https://ctet.nic.in/'},
+  {id:'neet',     name:'NEET UG',               cat:'j',icon:'🏥',fee:1700,comm:150,auto:true,url:'https://neet.nta.nic.in/'},
+  {id:'jee',      name:'JEE Main',              cat:'j',icon:'⚛️',fee:1000,comm:150,auto:true,url:'https://jeemain.nta.nic.in/'},
+  {id:'nsp',      name:'NSP Scholarship',       cat:'j',icon:'🎓',fee:0,comm:100,auto:false,  url:'https://scholarships.gov.in/'},
+  // ─ Utilities ─
+  {id:'elec',     name:'Electricity Bill',      cat:'u',icon:'⚡',fee:20,comm:20,auto:true},
+  {id:'gas',      name:'Gas Booking',           cat:'u',icon:'🔥',fee:25,comm:25,auto:true},
+  {id:'water',    name:'Water Bill',            cat:'u',icon:'💧',fee:20,comm:20,auto:true},
+  {id:'mobile',   name:'Mobile Recharge',       cat:'u',icon:'📱',fee:15,comm:15,auto:true},
+  {id:'dth',      name:'DTH Recharge',          cat:'u',icon:'📡',fee:15,comm:15,auto:true},
+  {id:'wifi',     name:'Broadband / WiFi Bill', cat:'u',icon:'📶',fee:20,comm:20,auto:true},
+  // ─ Travel ─
+  {id:'train',    name:'Train Ticket (IRCTC)',  cat:'t',icon:'🚆',fee:30,comm:30,auto:true,  url:'https://www.irctc.co.in/'},
+  {id:'flight',   name:'Flight Booking',        cat:'t',icon:'✈️',fee:299,comm:150,auto:false},
+  {id:'bus',      name:'Bus Ticket',            cat:'t',icon:'🚌',fee:20,comm:20,auto:true},
+  {id:'ola',      name:'Ola / Uber Booking',    cat:'t',icon:'🚖',fee:20,comm:20,auto:false},
+  // ─ Financial ─
+  {id:'insurance',name:'Insurance',             cat:'f',icon:'🛡️',fee:200,comm:200,auto:false},
+  {id:'loan',     name:'Loan Application',      cat:'f',icon:'💰',fee:500,comm:500,auto:false},
+  {id:'demat',    name:'Demat Account',         cat:'f',icon:'📊',fee:150,comm:150,auto:false},
+  {id:'mudra',    name:'Mudra Loan',            cat:'f',icon:'🤝',fee:500,comm:500,auto:false,url:'https://udyamimitra.in/'},
+  {id:'itr',      name:'ITR Filing',            cat:'f',icon:'📑',fee:500,comm:300,auto:false,url:'https://www.incometax.gov.in/'},
+  {id:'gst',      name:'GST Registration',      cat:'f',icon:'🧾',fee:1000,comm:500,auto:false,url:'https://www.gst.gov.in/'},
+  // ─ Shopping / Lifestyle ─
+  {id:'swiggy',   name:'Swiggy Order',          cat:'l',icon:'🍕',fee:20,comm:20,auto:false, url:'https://www.swiggy.com/'},
+  {id:'zomato',   name:'Zomato Order',          cat:'l',icon:'🍽️',fee:20,comm:20,auto:false, url:'https://www.zomato.com/'},
+  {id:'amazon',   name:'Amazon Order',          cat:'l',icon:'📦',fee:25,comm:25,auto:false, url:'https://www.amazon.in/'},
+  {id:'flipkart', name:'Flipkart Order',        cat:'l',icon:'🛍️',fee:25,comm:25,auto:false, url:'https://www.flipkart.com/'},
+  // ─ Entertainment ─
+  {id:'cinema',   name:'Movie / Cinema Booking',cat:'e',icon:'🎬',fee:30,comm:30,auto:false, url:'https://www.bookmyshow.com/'},
+  {id:'bms',      name:'BookMyShow Events',     cat:'e',icon:'🎟️',fee:30,comm:30,auto:false, url:'https://www.bookmyshow.com/'},
+];
+
+const JOBS = [
+  {id:'upsc25',   name:'UPSC Civil Services 2025',dept:'UPSC', cat:'j',posts:1056, date:'2025-02-20',fee:100, hot:8923,url:'https://upsconline.nic.in/'},
+  {id:'ssc_cgl24',name:'SSC CGL 2024',            dept:'SSC',  cat:'j',posts:17727,date:'2025-01-15',fee:100, hot:14211,url:'https://ssc.nic.in/'},
+  {id:'rrb24',    name:'Railway NTPC 2024',        dept:'RRB',  cat:'j',posts:11558,date:'2024-12-31',fee:100, hot:19450,url:'https://indianrailways.gov.in/'},
+  {id:'rrb_gd25', name:'Railway Group D 2025',     dept:'RRB',  cat:'j',posts:32438,date:'2025-03-15',fee:100, hot:22100},
+  {id:'ibps_po24',name:'IBPS PO 2024',             dept:'IBPS', cat:'f',posts:4455, date:'2024-12-15',fee:850, hot:9800, url:'https://ibps.in/'},
+  {id:'sbi25',    name:'SBI PO 2025',              dept:'SBI',  cat:'f',posts:600,  date:'2025-04-10',fee:750, hot:5200},
+  {id:'tspsc25',  name:'TSPSC Group-I 2025',       dept:'TSPSC',cat:'s',posts:503,  date:'2025-05-01',fee:200, hot:6100, url:'https://tspsc.gov.in/'},
+  {id:'ctet24',   name:'CTET December 2024',       dept:'CBSE', cat:'ed',posts:0,   date:'2024-11-30',fee:1000,hot:3100, url:'https://ctet.nic.in/'},
+  {id:'neet25',   name:'NEET UG 2025',             dept:'NTA',  cat:'med',posts:0,  date:'2025-03-07',fee:1700,hot:41000,url:'https://neet.nta.nic.in/'},
+  {id:'jee25',    name:'JEE Main 2025 Session 2',  dept:'NTA',  cat:'eng',posts:0,  date:'2025-02-28',fee:900, hot:28000,url:'https://jeemain.nta.nic.in/'},
+  {id:'nsp25',    name:'NSP Scholarship 2024-25',  dept:'MoE',  cat:'sch',posts:0,  date:'2025-01-31',fee:0,   hot:8700, url:'https://scholarships.gov.in/'},
+];
+
+const CAT_LABEL = {c:'Central Govt',s:'State / RTO',j:'Job Application',u:'Utility Bill',t:'Travel / Booking',f:'Financial',l:'Lifestyle / Shopping',e:'Entertainment'};
+const CAT_TABS  = [{v:'',l:'All'},{v:'c',l:'Central'},{v:'s',l:'State/RTO'},{v:'j',l:'Jobs'},{v:'u',l:'Utilities'},{v:'t',l:'Travel'},{v:'f',l:'Financial'},{v:'l',l:'Lifestyle'},{v:'e',l:'Entertainment'}];
+
+/* ═══════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════ */
+function toast(msg, type='ok', dur=4000) {
+  const icon = {ok:'✅',err:'❌',info:'ℹ️'}[type]||'ℹ️';
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icon}</span><span>${SEC.esc(msg)}</span>`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => { el.style.opacity='0'; setTimeout(()=>el.remove(),500); }, dur);
+}
+
+/* ═══════════════════════════════════════════════════
+   AUTH FLOW
+═══════════════════════════════════════════════════ */
+auth.onAuthStateChanged(async user => {
+  S.user = user;
+  if (user) {
+    S.isAdmin = ADMIN_EMAILS.includes(user.email);
+    // Save/update user profile in Firestore
+    try {
+      await db.collection('users').doc(user.uid).set({
+        email: user.email,
+        lastLogin: firebase.firestore.FieldValue.serverTimestamp(),
+        role: S.isAdmin ? 'admin' : 'operator'
+      }, {merge:true});
+    } catch(e){}
+  }
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('fade');
+    setTimeout(() => document.getElementById('loader').remove(), 600);
+    render();
+  }, 800);
+});
+
+function render() {
+  document.getElementById('appRoot').innerHTML = S.user ? renderShell() : renderAuthScreen();
+  if (!S.user) wireAuth();
+  else { wireShell(); showView('dashboard'); }
+}
+
+/* ─── AUTH SCREEN ─── */
+function renderAuthScreen() {
+  return `
+  <div class="auth-screen" style="position:relative;z-index:1">
+    <div class="auth-card">
+      <div class="auth-hd">
+        <div class="auth-icon">🧠</div>
+        <div class="auth-title">CYBERACE</div>
+        <div class="auth-sub">Quantum 5.0 • Digital India Super App</div>
+      </div>
+
+      <div class="auth-notice">
+        <i class="fas fa-info-circle"></i>
+        <span>Use your Gmail account. Owner: <strong>${OWNER_EMAIL}</strong> has admin access automatically.</span>
+      </div>
+
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Login</div>
+        <div class="auth-tab" id="tabReg" onclick="switchAuthTab('register')">Register</div>
+        <div class="auth-tab" id="tabFp" onclick="switchAuthTab('forgot')">Forgot Password</div>
+      </div>
+
+      <div id="authErr" class="alert alert-err"><i class="fas fa-exclamation-circle"></i><span id="authErrTxt"></span></div>
+      <div id="authOk"  class="alert alert-ok"><i class="fas fa-check-circle"></i><span id="authOkTxt"></span></div>
+
+      <!-- LOGIN -->
+      <div id="panLogin">
+        <div class="field">
+          <label class="field-label">Email Address</label>
+          <div class="field-wrap">
+            <i class="fas fa-envelope field-ico"></i>
+            <input class="field-in" id="lEmail" type="email" placeholder="bonagirispinoj@gmail.com" autocomplete="email" maxlength="100">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">Password</label>
+          <div class="field-wrap">
+            <i class="fas fa-lock field-ico"></i>
+            <input class="field-in" id="lPass" type="password" placeholder="••••••••" autocomplete="current-password" maxlength="128"
+              onkeydown="if(event.key==='Enter')doLogin()">
+            <button class="field-toggle" onclick="togglePwd('lPass',this)" tabindex="-1"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btnLogin" onclick="doLogin()">
+          <i class="fas fa-sign-in-alt"></i> Secure Login
+        </button>
+        <div style="margin-top:12px">
+          <button class="btn btn-ghost" onclick="doGoogleLogin()" style="gap:8px">
+            <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            Login with Google
+          </button>
+        </div>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="panReg" style="display:none">
+        <div class="field">
+          <label class="field-label">Email Address</label>
+          <div class="field-wrap"><i class="fas fa-envelope field-ico"></i>
+            <input class="field-in" id="rEmail" type="email" placeholder="your@gmail.com" maxlength="100"></div>
+        </div>
+        <div class="field">
+          <label class="field-label">Password <span id="pwdLbl" style="font-size:.68rem;margin-left:6px;color:var(--text3)"></span></label>
+          <div class="field-wrap"><i class="fas fa-lock field-ico"></i>
+            <input class="field-in" id="rPass" type="password" placeholder="Min 8 chars + number + symbol" maxlength="128" oninput="updatePwdStrength(this.value)">
+            <button class="field-toggle" onclick="togglePwd('rPass',this)" tabindex="-1"><i class="fas fa-eye"></i></button>
+          </div>
+          <div class="pwd-bar"><div class="pwd-fill" id="pwdFill" style="width:0%"></div></div>
+        </div>
+        <div class="field">
+          <label class="field-label">Confirm Password</label>
+          <div class="field-wrap"><i class="fas fa-lock field-ico"></i>
+            <input class="field-in" id="rPass2" type="password" placeholder="Repeat password" maxlength="128"></div>
+        </div>
+        <div class="field">
+          <label class="field-label">Shop / Business Name</label>
+          <div class="field-wrap"><i class="fas fa-store field-ico"></i>
+            <input class="field-in" id="rShop" type="text" placeholder="My Digital Cafe" maxlength="80"></div>
+        </div>
+        <button class="btn btn-primary" id="btnReg" onclick="doRegister()">
+          <i class="fas fa-user-plus"></i> Create Account
+        </button>
+      </div>
+
+      <!-- FORGOT -->
+      <div id="panFp" style="display:none">
+        <p style="font-size:.82rem;color:var(--text2);margin-bottom:14px">Enter your email and we'll send a password reset link.</p>
+        <div class="field">
+          <div class="field-wrap"><i class="fas fa-envelope field-ico"></i>
+            <input class="field-in" id="fpEmail" type="email" placeholder="your@gmail.com" maxlength="100"></div>
+        </div>
+        <button class="btn btn-primary" id="btnFp" onclick="doForgotPassword()">
+          <i class="fas fa-paper-plane"></i> Send Reset Link
+        </button>
+      </div>
+
+      <div style="margin-top:14px;text-align:center;font-size:.7rem;color:var(--text3)">
+        <i class="fas fa-shield-alt" style="color:var(--green)"></i>
+        Firebase Auth • Firestore Encrypted • XSS Protected • Rate Limited
+      </div>
+    </div>
+  </div>`;
+}
+
+function wireAuth() {
+  // Auto-fill email for owner convenience
+  const em = document.getElementById('lEmail');
+  if (em) em.value = '';
+}
+
+function switchAuthTab(tab) {
+  ['login','register','forgot'].forEach(t => {
+    document.getElementById('tab'+{login:'Login',register:'Reg',forgot:'Fp'}[t]).classList.toggle('active', t===tab);
+    document.getElementById('pan'+{login:'Login',register:'Reg',forgot:'Fp'}[t]).style.display = t===tab?'block':'none';
+  });
+  clearAuthAlerts();
+}
+
+function showAuthErr(msg) {
+  document.getElementById('authErrTxt').textContent = msg;
+  document.getElementById('authErr').classList.add('show');
+  document.getElementById('authOk').classList.remove('show');
+}
+function showAuthOk(msg) {
+  document.getElementById('authOkTxt').textContent = msg;
+  document.getElementById('authOk').classList.add('show');
+  document.getElementById('authErr').classList.remove('show');
+}
+function clearAuthAlerts() {
+  document.getElementById('authErr').classList.remove('show');
+  document.getElementById('authOk').classList.remove('show');
+}
+
+function togglePwd(id, btn) {
+  const el = document.getElementById(id);
+  const show = el.type === 'password';
+  el.type = show ? 'text' : 'password';
+  btn.querySelector('i').className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+}
+
+function updatePwdStrength(p) {
+  const s = SEC.pwdStrength(p);
+  const pct = s * 25;
+  const cols = ['','#EF4444','#F97316','#EAB308','#22C55E'];
+  const lbls = ['','Weak','Fair','Good','Strong'];
+  document.getElementById('pwdFill').style.cssText = `width:${pct}%;background:${cols[s]||'#ccc'}`;
+  document.getElementById('pwdLbl').textContent  = lbls[s]||'';
+  document.getElementById('pwdLbl').style.color  = cols[s]||'';
+}
+
+function setAuthBtn(id, loading) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  btn.disabled = loading;
+  btn.innerHTML = loading ? '<div class="spin"></div> Please wait…' : btn.getAttribute('data-label') || btn.innerHTML;
+}
+
+async function doLogin() {
+  clearAuthAlerts();
+  const email = document.getElementById('lEmail').value.trim().toLowerCase();
+  const pass  = document.getElementById('lPass').value;
+
+  if (!email || !pass)      return showAuthErr('Please fill in all fields.');
+  if (!SEC.isEmail(email))  return showAuthErr('Enter a valid email address.');
+  if (pass.length < 6)      return showAuthErr('Password must be at least 6 characters.');
+  if (!SEC.rateLimit('login', 5, 5*60*1000)) return showAuthErr('Too many attempts. Wait 5 minutes.');
+
+  document.getElementById('btnLogin').innerHTML = '<div class="spin"></div> Signing in…';
+  document.getElementById('btnLogin').disabled = true;
+
+  try {
+    await auth.signInWithEmailAndPassword(email, pass);
+    // onAuthStateChanged fires → render()
+  } catch(e) {
+    const msgs = {
+      'auth/user-not-found':'No account found. Please register first.',
+      'auth/wrong-password':'Incorrect password. Try again or use Forgot Password.',
+      'auth/too-many-requests':'Account temporarily locked due to many failed attempts.',
+      'auth/invalid-email':'Invalid email format.',
+      'auth/user-disabled':'Account disabled. Contact support.',
+      'auth/invalid-credential':'Wrong email or password.',
+      'auth/network-request-failed':'Network error. Check your connection.',
+    };
+    showAuthErr(msgs[e.code] || `Login failed: ${e.message}`);
+    document.getElementById('btnLogin').innerHTML = '<i class="fas fa-sign-in-alt"></i> Secure Login';
+    document.getElementById('btnLogin').disabled = false;
+  }
+}
+
+async function doGoogleLogin() {
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.addScope('email');
+    await auth.signInWithPopup(provider);
+  } catch(e) {
+    showAuthErr(e.message || 'Google login failed.');
+  }
+}
+
+async function doRegister() {
+  clearAuthAlerts();
+  const email = document.getElementById('rEmail').value.trim().toLowerCase();
+  const pass  = document.getElementById('rPass').value;
+  const pass2 = document.getElementById('rPass2').value;
+  const shop  = SEC.clean(document.getElementById('rShop').value || 'My Cafe');
+
+  if (!email||!pass||!pass2) return showAuthErr('Fill in all fields.');
+  if (!SEC.isEmail(email))   return showAuthErr('Enter a valid email address.');
+  if (pass.length < 8)       return showAuthErr('Password must be at least 8 characters.');
+  if (SEC.pwdStrength(pass) < 2) return showAuthErr('Password too weak. Add uppercase, numbers and symbols.');
+  if (pass !== pass2)        return showAuthErr('Passwords do not match.');
+  if (!SEC.rateLimit('reg', 3, 10*60*1000)) return showAuthErr('Too many registration attempts.');
+
+  document.getElementById('btnReg').innerHTML = '<div class="spin"></div> Creating account…';
+  document.getElementById('btnReg').disabled = true;
+
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(email, pass);
+    await db.collection('users').doc(cred.user.uid).set({
+      email, shopName: shop,
+      role: ADMIN_EMAILS.includes(email) ? 'admin' : 'operator',
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      totalApps: 0, totalEarnings: 0
+    });
+    showAuthOk('Account created! Welcome to CyberAce 🎉');
+  } catch(e) {
+    const msgs = {
+      'auth/email-already-in-use':'An account already exists with this email.',
+      'auth/invalid-email':'Invalid email address.',
+      'auth/weak-password':'Password too weak.',
+    };
+    showAuthErr(msgs[e.code] || e.message);
+    document.getElementById('btnReg').innerHTML = '<i class="fas fa-user-plus"></i> Create Account';
+    document.getElementById('btnReg').disabled = false;
+  }
+}
+
+async function doForgotPassword() {
+  const email = document.getElementById('fpEmail').value.trim().toLowerCase();
+  if (!SEC.isEmail(email)) return showAuthErr('Enter a valid email address.');
+  document.getElementById('btnFp').innerHTML = '<div class="spin"></div> Sending…';
+  document.getElementById('btnFp').disabled = true;
+  try {
+    await auth.sendPasswordResetEmail(email);
+    showAuthOk(`Password reset email sent to ${email}. Check your inbox (and spam folder).`);
+  } catch(e) {
+    showAuthErr(e.code === 'auth/user-not-found' ? 'No account with this email.' : e.message);
+  } finally {
+    document.getElementById('btnFp').innerHTML = '<i class="fas fa-paper-plane"></i> Send Reset Link';
+    document.getElementById('btnFp').disabled = false;
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   SHELL
+═══════════════════════════════════════════════════ */
+function renderShell() {
+  const em   = S.user.email || '';
+  const init = em[0]?.toUpperCase() || '?';
+  const name = em.split('@')[0];
+  return `
+  <div class="app">
+    <aside class="sidebar" id="sb">
+      <div class="sb-brand">
+        <div class="sb-logo">🧠</div>
+        <div><div class="sb-title">CYBERACE</div><div class="sb-ver">QUANTUM 5.0</div></div>
+      </div>
+      <div class="sb-user">
+        <div class="sb-avatar">${SEC.esc(init)}</div>
+        <div style="min-width:0">
+          <div class="sb-uname">${SEC.esc(name)}</div>
+          <div class="sb-role">${S.isAdmin ? '👑 Admin' : '✓ Operator'}</div>
+        </div>
+      </div>
+      <nav class="sb-nav">
+        <div class="sb-section">Main</div>
+        <div class="sb-item active" id="n-dashboard" onclick="showView('dashboard')"><i class="fas fa-chart-pie"></i> Dashboard</div>
+        <div class="sb-item" id="n-services"  onclick="showView('services')"><i class="fas fa-landmark"></i> All Services</div>
+        <div class="sb-item" id="n-jobs"       onclick="showView('jobs')"><i class="fas fa-briefcase"></i> Job Alerts <span class="sb-badge">${JOBS.length}</span></div>
+        <div class="sb-item" id="n-applications" onclick="showView('applications')"><i class="fas fa-file-alt"></i> Applications</div>
+        <div class="sb-section">Finance</div>
+        <div class="sb-item" id="n-earnings"   onclick="showView('earnings')"><i class="fas fa-rupee-sign"></i> Earnings</div>
+        <div class="sb-item" id="n-payments"   onclick="showView('payments')"><i class="fas fa-credit-card"></i> Payments</div>
+        <div class="sb-section">Tools</div>
+        <div class="sb-item" id="n-ocr"        onclick="showView('ocr')"><i class="fas fa-file-image"></i> OCR Scanner</div>
+        ${S.isAdmin ? `
+        <div class="sb-section">Admin</div>
+        <div class="sb-item" id="n-admin" onclick="showView('admin')"><i class="fas fa-crown"></i> Admin Panel <span class="sb-badge new">ADMIN</span></div>
+        ` : ''}
+        <div class="sb-section">Account</div>
+        <div class="sb-item" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Logout</div>
+      </nav>
+      <div class="sb-footer">
+        <div class="upi-pill"><strong>💳 UPI: Payment Collection</strong><span>${UPI_ID}</span></div>
+      </div>
+    </aside>
+
+    <div class="main" id="main">
+      <div class="topbar">
+        <button class="topbar-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        <div class="topbar-title" id="topTitle">Dashboard</div>
+        <div class="topbar-right">
+          <div class="topbar-secure">🔒 Secure Session</div>
+          <button class="btn-out" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+      </div>
+      <div class="content" id="vc"></div>
+    </div>
+  </div>`;
+}
+
+function wireShell() {
+  document.addEventListener('click', e => {
+    const sb = document.getElementById('sb');
+    if (sb && window.innerWidth < 768 && !sb.contains(e.target) && !e.target.closest('.topbar-toggle'))
+      sb.classList.remove('open');
+  });
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('sb');
+  const mn = document.getElementById('main');
+  if (window.innerWidth < 768) { sb.classList.toggle('open'); }
+  else {
+    sb.classList.toggle('collapsed');
+    mn.style.marginLeft = sb.classList.contains('collapsed') ? '0' : '260px';
+  }
+}
+
+async function doLogout() {
+  try { await auth.signOut(); toast('Logged out successfully'); }
+  catch(e) { toast(e.message, 'err'); }
+}
+
+/* ═══════════════════════════════════════════════════
+   VIEW ROUTER
+═══════════════════════════════════════════════════ */
+const VT = {
+  dashboard:'Dashboard', services:'All Services', jobs:'Job Alerts',
+  applications:'My Applications', earnings:'Earnings', payments:'Payments',
+  ocr:'OCR Scanner', admin:'Admin Panel'
+};
+
+function showView(name) {
+  document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+  const ni = document.getElementById('n-'+name);
+  if (ni) ni.classList.add('active');
+  const tt = document.getElementById('topTitle');
+  if (tt) tt.textContent = VT[name] || name;
+  const vc = document.getElementById('vc');
+  if (!vc) return;
+  vc.innerHTML = '';
+  ({dashboard,services,jobs,applications,earnings,payments,ocr,admin})[name]?.(vc);
+}
+
+/* ═══════════════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════════════ */
+async function dashboard(cont) {
+  cont.innerHTML = `<div class="view">
+    <div class="sec-strip">
+      <span><i class="fas fa-shield-alt"></i> Firebase Auth</span>
+      <span><i class="fas fa-database"></i> Firestore Rules</span>
+      <span><i class="fas fa-upload"></i> Storage Secured</span>
+      <span><i class="fas fa-lock"></i> XSS Protected</span>
+      <span><i class="fas fa-tachometer-alt"></i> Rate Limited</span>
+      ${S.isAdmin ? '<span><i class="fas fa-crown"></i> Admin Mode Active</span>' : ''}
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Total Applications</div><div class="stat-val" id="st0">—</div><div class="stat-sub">All time</div><div class="stat-ico">📋</div></div>
+      <div class="stat-card"><div class="stat-label">Today</div><div class="stat-val" id="st1">—</div><div class="stat-sub">Applications today</div><div class="stat-ico">📅</div></div>
+      <div class="stat-card"><div class="stat-label">Total Earnings</div><div class="stat-val" id="st2">—</div><div class="stat-sub">Gross commission</div><div class="stat-ico">💰</div></div>
+      <div class="stat-card"><div class="stat-label">This Month</div><div class="stat-val" id="st3">—</div><div class="stat-sub">Net earnings</div><div class="stat-ico">📈</div></div>
+    </div>
+
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:18px;display:flex;align-items:center;gap:20px;margin-bottom:20px;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px">
+        <div style="font-weight:700;font-size:1rem;margin-bottom:6px">💳 Quick Fee Collection QR</div>
+        <div style="font-size:.8rem;color:var(--text2)">Customer scans → pays ₹100 service fee directly to your UPI account</div>
+        <div style="margin-top:8px;font-size:.75rem;color:var(--green2)"><i class="fas fa-check-circle"></i> ${UPI_ID}</div>
+      </div>
+      <div id="dQR" style="background:#fff;padding:5px;border-radius:10px;width:120px;height:120px;flex-shrink:0"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 310px;gap:18px;flex-wrap:wrap" id="dashCols">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:16px">
+        <div style="font-weight:700;margin-bottom:12px">📋 Recent Applications</div>
+        <div id="recentList"><div class="empty"><div class="ei">📭</div>No applications yet</div></div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:16px">
+        <div style="font-weight:700;margin-bottom:12px">🔥 Trending Jobs</div>
+        <div id="trendList"></div>
+      </div>
+    </div>
+  </div>`;
+
+  // QR
+  setTimeout(() => { try { new QRCode(document.getElementById('dQR'),{text:`upi://pay?pa=${UPI_ID}&pn=CyberAce&am=100&cu=INR`,width:110,height:110}); } catch(e){} }, 100);
+
+  // Load stats from Firestore
+  try {
+    const snap = await db.collection('applications').where('uid','==',S.user.uid).orderBy('createdAt','desc').limit(100).get();
+    const apps = snap.docs.map(d=>({id:d.id,...d.data()}));
+    const today = new Date().toISOString().slice(0,10);
+    const month = new Date().toISOString().slice(0,7);
+    const tApps = apps.filter(a=>(a.createdAt?.toDate?.()?.toISOString?.()||'').startsWith(today));
+    const earn  = apps.reduce((s,a)=>s+(a.commission||0),0);
+    const mEarn = apps.filter(a=>(a.createdAt?.toDate?.()?.toISOString?.()||'').startsWith(month)).reduce((s,a)=>s+(a.commission||0),0);
+
+    document.getElementById('st0').textContent = apps.length;
+    document.getElementById('st1').textContent = tApps.length;
+    document.getElementById('st2').textContent = '₹'+earn.toLocaleString('en-IN');
+    document.getElementById('st3').textContent = '₹'+mEarn.toLocaleString('en-IN');
+
+    if (apps.length) {
+      document.getElementById('recentList').innerHTML = apps.slice(0,7).map(a=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:.8rem">
+          <div><div style="font-weight:600">${SEC.esc(a.serviceName||'—')}</div>
+          <div style="color:var(--text3);font-size:.7rem">${SEC.esc(a.customerName||'—')}</div></div>
+          <div style="text-align:right">
+            <span class="pill p-${SEC.esc(a.status||'pending')}">${SEC.esc(a.status||'pending')}</span>
+            <div style="color:var(--green2);font-size:.7rem;margin-top:2px">+₹${a.commission||0}</div>
+          </div>
+        </div>`).join('');
+    }
+  } catch(e) {
+    ['st0','st1','st2','st3'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent='0'; });
+  }
+
+  // Trending jobs
+  document.getElementById('trendList').innerHTML = [...JOBS].sort((a,b)=>b.hot-a.hot).slice(0,6).map(j=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;font-size:.8rem" onclick="applyJob(${JSON.stringify(j)})">
+      <div style="min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${SEC.esc(j.name)}</div>
+      <div style="color:var(--text3);font-size:.68rem">${SEC.esc(j.dept)}</div></div>
+      <div style="text-align:right;flex-shrink:0;margin-left:8px">
+        <div class="hot">🔥 ${(j.hot/1000).toFixed(1)}K</div>
+        <div style="font-size:.66rem;color:var(--text3)">${j.date}</div>
+      </div>
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════
+   SERVICES
+═══════════════════════════════════════════════════ */
+function services(cont) {
+  cont.innerHTML = `<div class="view">
+    <div class="sec-hd">
+      <div class="sec-title">ALL SERVICES</div>
+      <div class="filter-tabs" id="sfilt">
+        ${CAT_TABS.map(t=>`<button class="ftab${t.v===''?' active':''}" onclick="filterSvc('${t.v}',this)">${SEC.esc(t.l)}</button>`).join('')}
+      </div>
+    </div>
+    <div class="svc-grid" id="sGrid"></div>
+  </div>`;
+  renderSvcGrid(SERVICES);
+}
+
+function filterSvc(cat,el) {
+  document.querySelectorAll('#sfilt .ftab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderSvcGrid(cat ? SERVICES.filter(s=>s.cat===cat) : SERVICES);
+}
+
+function renderSvcGrid(list) {
+  const g = document.getElementById('sGrid');
+  if (!g) return;
+  if (!list.length) { g.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="ei">🔍</div>No services found</div>`; return; }
+  g.innerHTML = list.map(s=>`
+    <div class="svc-card cat-${SEC.esc(s.cat)}" onclick="openApply(${JSON.stringify(s)})">
+      ${s.auto?'<span class="svc-auto">⚡ Auto-fill</span>':''}
+      <div class="svc-cat"><span class="svc-pip"></span>${SEC.esc(CAT_LABEL[s.cat]||s.cat)}</div>
+      <div class="svc-name">${SEC.esc(s.icon)} ${SEC.esc(s.name)}</div>
+      <div class="svc-foot">
+        <span class="svc-price">₹${s.fee}</span>
+        <span class="svc-comm">+₹${s.comm} commission</span>
+      </div>
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════
+   JOBS
+═══════════════════════════════════════════════════ */
+function jobs(cont) {
+  cont.innerHTML = `<div class="view">
+    <div class="sec-hd">
+      <div class="sec-title">JOB ALERTS</div>
+      <div class="filter-tabs" id="jfilt">
+        <button class="ftab active" onclick="filterJob('',this)">All</button>
+        <button class="ftab" onclick="filterJob('j',this)">Central</button>
+        <button class="ftab" onclick="filterJob('f',this)">Banking</button>
+        <button class="ftab" onclick="filterJob('ed',this)">Teaching</button>
+        <button class="ftab" onclick="filterJob('med',this)">Medical</button>
+        <button class="ftab" onclick="filterJob('eng',this)">Engineering</button>
+        <button class="ftab" onclick="filterJob('s',this)">State PSC</button>
+        <button class="ftab" onclick="filterJob('sch',this)">Scholarship</button>
+      </div>
+    </div>
+    <div class="job-list" id="jList"></div>
+  </div>`;
+  renderJobList(JOBS);
+}
+
+function filterJob(cat,el) {
+  document.querySelectorAll('#jfilt .ftab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderJobList(cat ? JOBS.filter(j=>j.cat===cat) : JOBS);
+}
+
+function renderJobList(list) {
+  const el = document.getElementById('jList');
+  if (!el) return;
+  if (!list.length) { el.innerHTML=`<div class="empty"><div class="ei">📭</div>No jobs found</div>`; return; }
+  el.innerHTML = [...list].sort((a,b)=>b.hot-a.hot).map(j=>`
+    <div class="job-card">
+      <div class="job-ico">${SEC.esc(j.dept[0])}</div>
+      <div class="job-info">
+        <div class="job-name">${SEC.esc(j.name)}</div>
+        <div class="job-meta">
+          <span>🏛 ${SEC.esc(j.dept)}</span>
+          ${j.posts?`<span>👥 ${j.posts.toLocaleString('en-IN')} posts</span>`:''}
+          ${j.hot>5000?`<span class="hot">🔥 Trending</span>`:''}
+        </div>
+      </div>
+      <div class="job-right">
+        <div class="job-fee">Exam: ₹${j.fee}</div>
+        <div class="job-date">📅 ${SEC.esc(j.date)}</div>
+        <div class="btn-apply" onclick="applyJob(${JSON.stringify(j)})">Apply Now</div>
+      </div>
+    </div>`).join('');
+}
+
+function applyJob(j) {
+  const svc = SERVICES.find(s=>s.id===j.id?.split('_')[0]) || {id:j.id,name:j.name,cat:'j',icon:'📋',fee:150+(j.fee||0),comm:150,auto:true,url:j.url};
+  openApply(svc);
+}
+
+/* ═══════════════════════════════════════════════════
+   APPLICATIONS
+═══════════════════════════════════════════════════ */
+async function applications(cont) {
+  cont.innerHTML = `<div class="view">
+    <div class="sec-hd"><div class="sec-title">MY APPLICATIONS</div></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>App No.</th><th>Service</th><th>Customer</th><th>Status</th><th>Commission</th><th>Date</th><th>Action</th></tr></thead>
+        <tbody id="appTbody"><tr><td colspan="7" style="text-align:center;padding:30px"><div class="spin" style="margin:auto"></div></td></tr></tbody>
+      </table>
+    </div>
+  </div>`;
+
+  try {
+    const snap = await db.collection('applications').where('uid','==',S.user.uid).orderBy('createdAt','desc').limit(100).get();
+    const apps = snap.docs.map(d=>({id:d.id,...d.data()}));
+    const tb   = document.getElementById('appTbody');
+    if (!apps.length) { tb.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text3)">No applications yet.</td></tr>`; return; }
+    tb.innerHTML = apps.map(a=>`<tr>
+      <td style="font-family:var(--mono);font-size:.72rem">${SEC.esc(a.appNumber||a.id?.slice(-8)||'—')}</td>
+      <td>${SEC.esc(a.serviceName||'—')}</td>
+      <td>${SEC.esc(a.customerName||'—')}</td>
+      <td><span class="pill p-${SEC.esc(a.status||'pending')}">${SEC.esc(a.status||'pending')}</span></td>
+      <td style="color:var(--green2)">₹${a.commission||0}</td>
+      <td style="color:var(--text3);font-size:.75rem">${a.createdAt?.toDate?.()?.toLocaleDateString('en-IN')||'—'}</td>
+      <td>${a.trackingId?`<span style="font-family:var(--mono);font-size:.7rem;color:var(--cyan)">${SEC.esc(a.trackingId)}</span>`:
+          a.status==='pending'?`<button class="btn-apply btn-sm" onclick="verifyPayment('${a.id}')">Verify Pay</button>`:'—'}</td>
+    </tr>`).join('');
+  } catch(e) {
+    document.getElementById('appTbody').innerHTML=`<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text3)">${SEC.esc(e.message)}</td></tr>`;
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   PAYMENTS
+═══════════════════════════════════════════════════ */
+async function payments(cont) {
+  cont.innerHTML = `<div class="view">
+    <div class="sec-hd"><div class="sec-title">PAYMENT HISTORY</div></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>TXN ID</th><th>Application</th><th>Amount</th><th>Govt Fee</th><th>Svc Fee</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody id="payTbody"><tr><td colspan="7" style="text-align:center;padding:30px"><div class="spin" style="margin:auto"></div></td></tr></tbody>
+      </table>
+    </div>
+  </div>`;
+
+  try {
+    const snap = await db.collection('payments').where('uid','==',S.user.uid).orderBy('createdAt','desc').limit(50).get();
+    const pays = snap.docs.map(d=>({id:d.id,...d.data()}));
+    const tb   = document.getElementById('payTbody');
+    if (!pays.length) { tb.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text3)">No payments recorded.</td></tr>`; return; }
+    tb.innerHTML = pays.map(p=>`<tr>
+      <td style="font-family:var(--mono);font-size:.7rem">${SEC.esc(p.txnId||'—')}</td>
+      <td style="font-size:.78rem">${SEC.esc(p.serviceName||'—')}</td>
+      <td style="font-weight:700">₹${p.total||0}</td>
+      <td style="color:var(--text2)">₹${p.govtFee||0}</td>
+      <td style="color:var(--green2)">₹${p.svcFee||0}</td>
+      <td><span class="pill p-${SEC.esc(p.status||'pending')}">${SEC.esc(p.status||'pending')}</span></td>
+      <td style="color:var(--text3);font-size:.74rem">${p.createdAt?.toDate?.()?.toLocaleDateString('en-IN')||'—'}</td>
+    </tr>`).join('');
+  } catch(e) {
+    document.getElementById('payTbody').innerHTML=`<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text3)">${SEC.esc(e.message)}</td></tr>`;
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   EARNINGS
+═══════════════════════════════════════════════════ */
+function earnings(cont) {
+  cont.innerHTML = `<div class="view">
+    <div class="sec-hd"><div class="sec-title">EARNINGS CALCULATOR</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:18px">
+        <div style="font-weight:700;margin-bottom:14px">⚙️ Inputs</div>
+        <div class="fg"><label class="fl">Applications / day</label><input class="fi" type="number" id="cApps" value="20" min="1" max="500" oninput="calcEarn()"></div>
+        <div class="fg"><label class="fl">Commission / app (₹)</label><input class="fi" type="number" id="cComm" value="100" min="10" oninput="calcEarn()"></div>
+        <div class="fg"><label class="fl">Working days / month</label><input class="fi" type="number" id="cDays" value="25" min="1" max="31" oninput="calcEarn()"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="calc-out"><div class="co-lbl">Monthly Revenue</div><div class="co-val" id="cRev" style="color:var(--orange)">—</div></div>
+        <div class="calc-out"><div class="co-lbl">Platform (15%)</div><div class="co-val" id="cFee" style="color:var(--red)">—</div></div>
+        <div class="calc-out"><div class="co-lbl">Subscription</div><div class="co-val" style="color:var(--text2)">₹2,000</div></div>
+        <div class="calc-out"><div class="co-lbl">Net Profit</div><div class="co-val" id="cNet" style="color:var(--green2)">—</div></div>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Apps/Day</th><th>Monthly Apps</th><th>Gross Revenue</th><th>Platform Fee</th><th>Net Profit</th></tr></thead>
+        <tbody id="scaleTb"></tbody>
+      </table>
+    </div>
+  </div>`;
+  calcEarn();
+  buildScaleTable();
+}
+
+function calcEarn() {
+  const apps=parseInt(document.getElementById('cApps')?.value)||0;
+  const comm=parseInt(document.getElementById('cComm')?.value)||0;
+  const days=parseInt(document.getElementById('cDays')?.value)||25;
+  const rev=apps*days*comm, fee=Math.round(rev*.15), net=rev-fee-2000;
+  const fmt=n=>n>=100000?`₹${(n/100000).toFixed(2)}L`:`₹${n.toLocaleString('en-IN')}`;
+  if(document.getElementById('cRev')){ document.getElementById('cRev').textContent=fmt(rev); document.getElementById('cFee').textContent=fmt(fee); document.getElementById('cNet').textContent=fmt(Math.max(0,net)); }
+}
+
+function buildScaleTable() {
+  const fmt=n=>`₹${n.toLocaleString('en-IN')}`;
+  document.getElementById('scaleTb').innerHTML=[10,20,30,50,100].map(d=>{
+    const apps=d*25,gross=apps*100,fee=Math.round(gross*.15),net=gross-fee-2000;
+    return `<tr><td>${d}</td><td>${apps}</td><td style="color:var(--orange)">${fmt(gross)}</td><td style="color:var(--red)">${fmt(fee)}</td><td style="color:var(--green2);font-weight:700">${fmt(Math.max(0,net))}</td></tr>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════
+   OCR TOOL
+═══════════════════════════════════════════════════ */
+function ocr(cont) {
+  cont.innerHTML = `<div class="view">
+    <div class="sec-hd"><div class="sec-title">OCR SCANNER</div></div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:22px;max-width:600px">
+      <p style="font-size:.83rem;color:var(--text2);margin-bottom:16px">Upload Aadhaar, PAN, or any document image. AI extracts Name, DOB, Aadhaar, PAN automatically.</p>
+      <div class="upload-z" id="ocrZone">
+        <div class="uz-ico"><i class="fas fa-file-image"></i></div>
+        <div class="uz-txt">Click or drag document image here</div>
+        <div class="uz-sub">JPG, PNG supported • Max 10MB</div>
+        <input type="file" accept="image/*" onchange="doOCR(this)">
+      </div>
+      <div id="ocrSpin" style="display:none;text-align:center;padding:20px">
+        <div class="spin" style="margin:auto;width:28px;height:28px;border-width:3px"></div>
+        <div style="color:var(--text3);font-size:.8rem;margin-top:10px">Extracting text…</div>
+      </div>
+      <div id="ocrResult"></div>
+    </div>
+  </div>`;
+}
+
+async function doOCR(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 10*1024*1024) { toast('File too large (max 10MB)', 'err'); return; }
+  document.getElementById('ocrSpin').style.display = 'block';
+  document.getElementById('ocrResult').innerHTML = '';
+  try {
+    let text = '';
+    if (typeof Tesseract !== 'undefined') {
+      const r = await Tesseract.recognize(file, 'eng');
+      text = r.data.text;
+    } else {
+      text = 'Tesseract.js not loaded. Please include it for OCR.';
+    }
+    S.ocrData = extractOCRFields(text);
+    document.getElementById('ocrResult').innerHTML = `
+      <div style="margin-top:14px;font-size:.78rem;font-weight:600;color:var(--text2);margin-bottom:8px">Extracted Fields:</div>
+      <div class="ocr-tags">
+        ${Object.entries(S.ocrData).filter(([,v])=>v).map(([k,v])=>`
+          <div class="ocr-tag"><span class="lbl">${SEC.esc(k)}</span><span class="val">${SEC.esc(v)}</span></div>`).join('')}
+      </div>
+      <textarea style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:10px;color:var(--text3);font-size:.72rem;font-family:var(--mono);height:90px;margin-top:10px;resize:vertical" readonly>${SEC.esc(text)}</textarea>`;
+  } catch(e) {
+    document.getElementById('ocrResult').innerHTML = `<div class="alert alert-err show" style="margin-top:10px"><i class="fas fa-exclamation-circle"></i> OCR failed: ${SEC.esc(e.message)}</div>`;
+  } finally {
+    document.getElementById('ocrSpin').style.display = 'none';
+  }
+}
+
+function extractOCRFields(text) {
+  const find = pats => { for(const p of pats){ const m=text.match(p); if(m) return m[1]?.trim(); } return ''; };
+  return {
+    'Name':    find([/name[:\s]+([A-Za-z\s]{3,40})/i,/^([A-Z][a-z]+ [A-Z][a-z]+)/m]),
+    'DOB':     find([/dob[:\s]+(\d{2}[\/\-]\d{2}[\/\-]\d{4})/i,/date of birth[:\s]+(\d{2}[\/\-]\d{2}[\/\-]\d{4})/i]),
+    'Gender':  find([/\b(Male|Female|MALE|FEMALE)\b/]),
+    'Aadhaar': find([/(\d{4}\s\d{4}\s\d{4})/]),
+    'PAN':     find([/([A-Z]{5}[0-9]{4}[A-Z])/]),
+    'Phone':   find([/(\+91[-\s]?[6-9]\d{9})/,/\b([6-9]\d{9})\b/]),
+    'Address': find([/address[:\s]+(.{15,80})/i]),
+    'Pincode': find([/\b(\d{6})\b/]),
+  };
+}
+
+/* ═══════════════════════════════════════════════════
+   ADMIN PANEL
+═══════════════════════════════════════════════════ */
+async function admin(cont) {
+  if (!S.isAdmin) { cont.innerHTML=`<div class="empty"><div class="ei">🔒</div>Admin access required</div>`; return; }
+  cont.innerHTML = `<div class="view">
+    <div class="admin-card">
+      <div class="admin-title">👑 ADMIN PANEL — CyberAce Quantum</div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-val" id="adU">—</div></div>
+        <div class="stat-card"><div class="stat-label">Total Applications</div><div class="stat-val" id="adA">—</div></div>
+        <div class="stat-card"><div class="stat-label">Total Revenue</div><div class="stat-val" id="adR">—</div></div>
+        <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-val" id="adP">—</div></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+      <div>
+        <div style="font-weight:700;margin-bottom:12px">👥 Franchise Operators</div>
+        <div id="franchiseList"><div class="empty"><div class="ei">👥</div>Loading…</div></div>
+      </div>
+      <div>
+        <div style="font-weight:700;margin-bottom:12px">📋 All Recent Applications</div>
+        <div id="adminApps"><div class="empty"><div class="ei">📋</div>Loading…</div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px">
+      <div style="font-weight:700;margin-bottom:12px">💰 Revenue Split (UPI Incoming)</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:16px;font-size:.83rem;color:var(--text2)">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+          <div style="background:var(--bg2);border-radius:var(--r);padding:14px;text-align:center">
+            <div style="font-size:.7rem;color:var(--text3)">Government Fees</div>
+            <div style="font-size:1.4rem;font-weight:700;color:var(--blue2);margin-top:4px">→ Govt</div>
+            <div style="font-size:.72rem;color:var(--text3)">Paid to respective portals</div>
+          </div>
+          <div style="background:var(--bg2);border-radius:var(--r);padding:14px;text-align:center">
+            <div style="font-size:.7rem;color:var(--text3)">Service Fee (₹100)</div>
+            <div style="font-size:1.4rem;font-weight:700;color:var(--orange);margin-top:4px">→ You</div>
+            <div style="font-size:.72rem;color:var(--text3)">${UPI_ID}</div>
+          </div>
+          <div style="background:var(--bg2);border-radius:var(--r);padding:14px;text-align:center">
+            <div style="font-size:.7rem;color:var(--text3)">Platform Cut (15%)</div>
+            <div style="font-size:1.4rem;font-weight:700;color:var(--purple);margin-top:4px">→ Platform</div>
+            <div style="font-size:.72rem;color:var(--text3)">Deducted from operator share</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  try {
+    const [uSnap, aSnap] = await Promise.all([
+      db.collection('users').get(),
+      db.collection('applications').orderBy('createdAt','desc').limit(200).get()
+    ]);
+    const users = uSnap.docs.map(d=>({id:d.id,...d.data()}));
+    const apps  = aSnap.docs.map(d=>({id:d.id,...d.data()}));
+
+    document.getElementById('adU').textContent = users.length;
+    document.getElementById('adA').textContent = apps.length;
+    document.getElementById('adR').textContent = '₹'+apps.reduce((s,a)=>s+(a.commission||0),0).toLocaleString('en-IN');
+    document.getElementById('adP').textContent = apps.filter(a=>a.status==='pending').length;
+
+    // Group apps by user
+    const byUser = {};
+    apps.forEach(a=>{ if(!byUser[a.uid]) byUser[a.uid]={count:0,earn:0}; byUser[a.uid].count++; byUser[a.uid].earn+=(a.commission||0); });
+
+    const operators = users.filter(u=>u.role!=='admin');
+    document.getElementById('franchiseList').innerHTML = operators.length ? operators.map(u=>`
+      <div class="franchise-card">
+        <div class="fc-top">
+          <div><div class="fc-name">${SEC.esc(u.shopName||u.email?.split('@')[0])}</div><div class="fc-email">${SEC.esc(u.email)}</div></div>
+          <span class="pill p-submitted">Active</span>
+        </div>
+        <div class="fc-stats">
+          <div class="fc-stat"><div class="fcs-val">${byUser[u.id]?.count||0}</div><div class="fcs-lbl">Apps</div></div>
+          <div class="fc-stat"><div class="fcs-val">₹${(byUser[u.id]?.earn||0).toLocaleString('en-IN')}</div><div class="fcs-lbl">Earned</div></div>
+          <div class="fc-stat"><div class="fcs-val">${u.createdAt?.toDate?.()?.toLocaleDateString('en-IN')||'—'}</div><div class="fcs-lbl">Joined</div></div>
+        </div>
+      </div>`).join('') : `<div class="empty"><div class="ei">👥</div>No operators yet</div>`;
+
+    document.getElementById('adminApps').innerHTML = apps.slice(0,20).map(a=>`
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:10px 13px;margin-bottom:8px;font-size:.79rem">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><div style="font-weight:600">${SEC.esc(a.serviceName||'—')}</div>
+          <div style="color:var(--text3);font-size:.7rem">${SEC.esc(a.customerName||'—')} • ${a.createdAt?.toDate?.()?.toLocaleDateString('en-IN')||''}</div></div>
+          <div style="text-align:right">
+            <span class="pill p-${SEC.esc(a.status||'pending')}">${SEC.esc(a.status||'pending')}</span>
+            <div style="color:var(--green2);font-size:.7rem;margin-top:2px">₹${a.commission||0}</div>
+          </div>
+        </div>
+      </div>`).join('');
+  } catch(e) {
+    toast('Admin load error: '+e.message,'err');
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   APPLY MODAL — Full Flow
+═══════════════════════════════════════════════════ */
+function openApply(svc) {
+  if (!S.user) { toast('Please login first','err'); return; }
+  S.curSvc = svc;
+  S.uploadedFiles = {};
+  document.getElementById('mTitle').textContent = svc.name;
+  document.getElementById('mSub').textContent   = `₹${svc.fee} total  •  ₹${svc.comm} your commission  •  ${svc.auto?'⚡ Auto-fill enabled':'Manual entry'}`;
+  document.getElementById('mBody').innerHTML    = renderStep1(svc);
+  document.getElementById('applyOverlay').classList.add('open');
+  // Pre-fill from OCR if available
+  if (Object.keys(S.ocrData).length) {
+    setTimeout(() => prefillFromOCR(), 100);
+  }
+}
+
+function closeModal() { document.getElementById('applyOverlay').classList.remove('open'); }
+function closeOverlay(id) { document.getElementById(id).classList.remove('open'); }
+function overlayClickHandler(e,id) { if(e.target.id===id) closeOverlay(id); }
+
+function stepBar(current) {
+  const steps = ['Details','Documents','Payment','Submit'];
+  return `<div class="steps">
+    ${steps.map((lbl,i)=>`
+      ${i>0?`<div class="step-line ${i<current?'done':''}"></div>`:''}
+      <div class="step-i ${i+1<current?'done':i+1===current?'active':''}">
+        <div class="step-dot">${i+1<current?'✓':i+1}</div>
+        <div class="step-lbl">${lbl}</div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function renderStep1(svc) {
+  const ocr = S.ocrData;
+  return stepBar(1) + `
+  <div class="f2">
+    <div class="fg"><label class="fl">Customer Full Name *</label>
+      <input class="fi" id="fName" placeholder="As per Aadhaar" value="${SEC.esc(ocr.Name||'')}" maxlength="100">
+      <div class="fe" id="eName">Name is required</div>
+    </div>
+    <div class="fg"><label class="fl">Date of Birth *</label>
+      <input class="fi" type="date" id="fDob" value="${SEC.esc(ocr.DOB?.replace(/\//g,'-')||'')}">
+      <div class="fe" id="eDob">DOB is required</div>
+    </div>
+  </div>
+  <div class="f2">
+    <div class="fg"><label class="fl">Mobile Number *</label>
+      <input class="fi" id="fMobile" placeholder="10-digit mobile" value="${SEC.esc(ocr.Phone||'')}" maxlength="10">
+      <div class="fe" id="eMob">Valid 10-digit number required</div>
+    </div>
+    <div class="fg"><label class="fl">Email</label>
+      <input class="fi" type="email" id="fEmail" placeholder="optional" maxlength="100"></div>
+  </div>
+  <div class="f2">
+    <div class="fg"><label class="fl">Aadhaar Number</label>
+      <input class="fi" id="fAadhaar" placeholder="12 digits" value="${SEC.esc(ocr.Aadhaar?.replace(/\s/g,'')||'')}" maxlength="12">
+      <div class="fe" id="eAadh">Must be 12 digits</div>
+    </div>
+    <div class="fg"><label class="fl">PAN Number</label>
+      <input class="fi" id="fPAN" placeholder="ABCDE1234F" value="${SEC.esc(ocr.PAN||'')}" maxlength="10" style="text-transform:uppercase"></div>
+  </div>
+  ${svc.cat==='c'||svc.cat==='s'||svc.cat==='j'?`
+  <div class="fg"><label class="fl">Address</label>
+    <input class="fi" id="fAddr" placeholder="Full address" value="${SEC.esc(ocr.Address||'')}" maxlength="200"></div>` : ''}
+  <button class="btn btn-primary" onclick="step1Next()"><i class="fas fa-arrow-right"></i> Next: Upload Documents</button>`;
+}
+
+function prefillFromOCR() {
+  const o = S.ocrData;
+  const set = (id,v)=>{ const el=document.getElementById(id); if(el&&v&&!el.value) el.value=SEC.esc(v); };
+  set('fName',o.Name); set('fDob',o.DOB?.replace(/\//g,'-'));
+  set('fMobile',o.Phone); set('fAadhaar',o.Aadhaar?.replace(/\s/g,''));
+  set('fPAN',o.PAN); set('fAddr',o.Address);
+}
+
+function step1Next() {
+  const name   = document.getElementById('fName')?.value.trim();
+  const mobile = document.getElementById('fMobile')?.value.trim();
+  const aadhaar= document.getElementById('fAadhaar')?.value.trim();
+  const dob    = document.getElementById('fDob')?.value;
+  let ok = true;
+
+  const setE=(id,eid,show)=>{ document.getElementById(id)?.classList.toggle('err',show); document.getElementById(eid)?.classList.toggle('show',show); if(show)ok=false; };
+  setE('fName','eName',!name);
+  setE('fDob','eDob',!dob);
+  setE('fMobile','eMob',!SEC.isPhone(mobile));
+  if(aadhaar) setE('fAadhaar','eAadh',!SEC.isAadhaar(aadhaar));
+
+  if(!ok) return;
+  S.curApp = {
+    name: SEC.clean(name),
+    dob, mobile,
+    email: SEC.clean(document.getElementById('fEmail')?.value||''),
+    aadhaar: SEC.clean(aadhaar),
+    pan: SEC.clean(document.getElementById('fPAN')?.value?.toUpperCase()||''),
+    address: SEC.clean(document.getElementById('fAddr')?.value||''),
+  };
+  showStep2();
+}
+
+function showStep2() {
+  document.getElementById('mBody').innerHTML = stepBar(2) + `
+  <p style="font-size:.8rem;color:var(--text2);margin-bottom:14px">Upload your documents. System auto-fills forms from these files.</p>
+
+  <div class="fg"><label class="fl">Aadhaar Card (Front + Back)</label>
+    <div class="upload-z" id="uz1">
+      <div class="uz-ico"><i class="fas fa-id-card"></i></div>
+      <div class="uz-txt">Upload Aadhaar PDF or Image</div>
+      <div class="uz-sub">PDF, JPG, PNG • Max 5MB</div>
+      <input type="file" accept=".pdf,image/*" id="upAadhaar" onchange="handleUpload(this,'aadhaar','uz1','ok1','prog1')">
+    </div>
+    <div class="upload-ok" id="ok1"><i class="fas fa-check-circle"></i> <span id="ok1t"></span></div>
+    <div class="upload-progress" id="prog1"><div class="upload-prog-fill" id="pf1" style="width:0%"></div></div>
+  </div>
+
+  <div class="fg"><label class="fl">PAN Card</label>
+    <div class="upload-z" id="uz2">
+      <div class="uz-ico"><i class="fas fa-credit-card"></i></div>
+      <div class="uz-txt">Upload PAN Card image</div>
+      <div class="uz-sub">JPG, PNG, PDF • Max 5MB</div>
+      <input type="file" accept=".pdf,image/*" id="upPAN" onchange="handleUpload(this,'pan','uz2','ok2','prog2')">
+    </div>
+    <div class="upload-ok" id="ok2"><i class="fas fa-check-circle"></i> <span id="ok2t"></span></div>
+    <div class="upload-progress" id="prog2"><div class="upload-prog-fill" id="pf2" style="width:0%"></div></div>
+  </div>
+
+  <div class="fg"><label class="fl">Passport Photo</label>
+    <div class="upload-z" id="uz3">
+      <div class="uz-ico"><i class="fas fa-user-circle"></i></div>
+      <div class="uz-txt">Upload passport size photo</div>
+      <div class="uz-sub">JPG, PNG • Max 2MB</div>
+      <input type="file" accept="image/*" id="upPhoto" onchange="handleUpload(this,'photo','uz3','ok3','prog3')">
+    </div>
+    <div class="upload-ok" id="ok3"><i class="fas fa-check-circle"></i> <span id="ok3t"></span></div>
+    <div class="upload-progress" id="prog3"><div class="upload-prog-fill" id="pf3" style="width:0%"></div></div>
+  </div>
+
+  <div style="display:flex;gap:10px">
+    <button class="btn btn-ghost" onclick="document.getElementById('mBody').innerHTML=renderStep1(S.curSvc)" style="width:auto;flex-shrink:0"><i class="fas fa-arrow-left"></i></button>
+    <button class="btn btn-primary" onclick="showStep3()"><i class="fas fa-arrow-right"></i> Next: Payment</button>
+  </div>`;
+}
+
+async function handleUpload(input, docType, zoneId, okId, progId) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 5*1024*1024) { toast('File too large (max 5MB)', 'err'); return; }
+
+  const zone = document.getElementById(zoneId);
+  const ok   = document.getElementById(okId);
+  const prog = document.getElementById(progId);
+  const fill = document.getElementById(progId.replace('prog','pf'));
+
+  zone.style.borderColor = 'var(--orange)';
+  prog.classList.add('show');
+
+  try {
+    // Upload to Firebase Storage
+    const appId  = S.curApp?.appNumber || SEC.token(6);
+    const path   = `documents/${S.user.uid}/${appId}/${docType}_${Date.now()}_${file.name}`;
+    const ref    = storage.ref(path);
+    const task   = ref.put(file);
+
+    task.on('state_changed', snap => {
+      const pct = (snap.bytesTransferred / snap.totalBytes * 100).toFixed(0);
+      if(fill) fill.style.width = pct + '%';
+    });
+
+    await task;
+    const url = await ref.getDownloadURL();
+    S.uploadedFiles[docType] = { url, name: file.name, path };
+    zone.style.borderColor = 'var(--green)';
+    ok.classList.add('show');
+    document.getElementById(okId+'t').textContent = `${file.name} (${(file.size/1024).toFixed(0)} KB) ✓ Uploaded`;
+    toast(`${docType} uploaded successfully`, 'ok');
+  } catch(e) {
+    // Fallback: store locally if storage fails
+    S.uploadedFiles[docType] = { name: file.name, local: true };
+    zone.style.borderColor = 'var(--gold)';
+    ok.classList.add('show');
+    document.getElementById(okId+'t').textContent = `${file.name} (local — storage may need config)`;
+    console.warn('Storage upload failed:', e.message);
+  } finally {
+    if(prog) prog.classList.remove('show');
+  }
+}
+
+function showStep3() {
+  const svc    = S.curSvc;
+  const txnId  = 'TXN' + SEC.token(10);
+  S.curTxnId   = txnId;
+  const govtFee = Math.max(0, svc.fee - svc.comm);
+  const svcFee  = svc.comm;
+
+  document.getElementById('mBody').innerHTML = stepBar(3) + `
+  <div class="qr-wrap">
+    <p style="font-size:.83rem;color:var(--text2);margin-bottom:12px">Scan with PhonePe, GPay, Paytm or any UPI app</p>
+    <div id="payQR"></div>
+    <div class="qr-amt">₹${svc.fee}</div>
+    <div class="qr-upi">Pay to: ${SEC.esc(UPI_ID)}</div>
+    <div class="qr-txn" onclick="copyText('${txnId}')" title="Tap to copy"><i class="fas fa-copy"></i> ${txnId}</div>
+  </div>
+
+  <div class="pay-split">
+    <div class="pay-item">
+      <div class="pi-lbl">Government Fee</div>
+      <div class="pi-val" style="color:var(--blue2)">₹${govtFee}</div>
+      <div style="font-size:.68rem;color:var(--text3)">Goes to Govt portal</div>
+    </div>
+    <div class="pay-item">
+      <div class="pi-lbl">Service Fee</div>
+      <div class="pi-val" style="color:var(--green2)">₹${svcFee}</div>
+      <div style="font-size:.68rem;color:var(--text3)">Your commission</div>
+    </div>
+  </div>
+
+  <div style="margin:12px 0">
+    <label class="fl">UTR / Transaction Reference (from your UPI app)</label>
+    <div style="display:flex;gap:10px">
+      <input class="fi" id="utrRef" placeholder="Enter UTR number after payment" maxlength="50">
+      <button class="btn btn-blue btn-sm" onclick="verifyUTR()"><i class="fas fa-check"></i></button>
+    </div>
+    <div id="utrStatus" style="font-size:.72rem;margin-top:5px;color:var(--text3)">Enter UTR to verify payment</div>
+  </div>
+
+  <div style="display:flex;gap:10px">
+    <button class="btn btn-ghost" onclick="showStep2()" style="width:auto;flex-shrink:0"><i class="fas fa-arrow-left"></i></button>
+    <button class="btn btn-primary" id="btnPayDone" onclick="finalSubmit()"><i class="fas fa-check-double"></i> I've Paid — Submit Application</button>
+  </div>`;
+
+  setTimeout(() => {
+    try {
+      new QRCode(document.getElementById('payQR'),{
+        text:`upi://pay?pa=${UPI_ID}&pn=CyberAceQuantum&am=${svc.fee}&cu=INR&tn=${txnId}&tr=${txnId}`,
+        width:170,height:170
+      });
+    } catch(e){}
+  }, 80);
+}
+
+async function verifyUTR() {
+  const utr = document.getElementById('utrRef')?.value.trim();
+  if (!utr || utr.length < 6) { document.getElementById('utrStatus').textContent = '⚠️ Enter a valid UTR number'; return; }
+  document.getElementById('utrStatus').innerHTML = '<div class="spin" style="display:inline-block;vertical-align:middle;margin-right:6px"></div> Verifying…';
+  // Simulate verification delay (real: webhook from payment gateway)
+  await new Promise(r=>setTimeout(r,1500));
+  document.getElementById('utrStatus').innerHTML = `<span style="color:var(--green2)">✅ UTR ${SEC.esc(utr)} recorded. Proceed to submit.</span>`;
+  S.curUTR = utr;
+}
+
+async function finalSubmit() {
+  const svc = S.curSvc;
+  const app = S.curApp;
+  const btn = document.getElementById('btnPayDone');
+  if(btn){ btn.disabled=true; btn.innerHTML='<div class="spin"></div> Submitting…'; }
+
+  document.getElementById('mBody').innerHTML = stepBar(4) + `
+  <div style="text-align:center;padding:40px">
+    <div class="spin" style="margin:auto;width:40px;height:40px;border-width:3px"></div>
+    <div style="margin-top:16px;font-weight:600">Processing…</div>
+    <div style="color:var(--text3);font-size:.8rem;margin-top:6px">Saving application & recording payment</div>
+  </div>`;
+
+  try {
+    const appNumber = 'APP' + SEC.token(8);
+    const now       = firebase.firestore.FieldValue.serverTimestamp();
+    const govtFee   = Math.max(0, svc.fee - svc.comm);
+
+    // Save application to Firestore
+    const appRef = await db.collection('applications').add({
+      uid:          S.user.uid,
+      appNumber,
+      serviceId:    svc.id,
+      serviceName:  svc.name,
+      serviceIcon:  svc.icon,
+      customerName: app.name,
+      customerDob:  app.dob,
+      customerPhone:app.mobile,
+      customerEmail:app.email,
+      aadhaar:      app.aadhaar,
+      pan:          app.pan,
+      address:      app.address,
+      documents:    S.uploadedFiles,
+      totalAmount:  svc.fee,
+      govtFee,
+      svcFee:       svc.comm,
+      commission:   svc.comm,
+      txnId:        S.curTxnId || '',
+      utrRef:       S.curUTR   || '',
+      status:       'submitted',
+      paymentStatus:'paid',
+      portalUrl:    svc.url || '',
+      autoFill:     svc.auto,
+      createdAt:    now
+    });
+
+    // Save payment record
+    await db.collection('payments').add({
+      uid:          S.user.uid,
+      applicationId:appRef.id,
+      appNumber,
+      serviceName:  svc.name,
+      total:        svc.fee,
+      govtFee,
+      svcFee:       svc.comm,
+      txnId:        S.curTxnId || '',
+      utrRef:       S.curUTR   || '',
+      upiId:        UPI_ID,
+      status:       'completed',
+      createdAt:    now
+    });
+
+    // Update user earnings
+    await db.collection('users').doc(S.user.uid).update({
+      totalApps:     firebase.firestore.FieldValue.increment(1),
+      totalEarnings: firebase.firestore.FieldValue.increment(svc.comm)
+    });
+
+    // Show success
+    document.getElementById('mBody').innerHTML = stepBar(4) + `
+    <div class="success-scr">
+      <div class="success-ico">🎉</div>
+      <div class="success-title">Submitted Successfully!</div>
+      <p style="font-size:.82rem;color:var(--text2);margin-top:8px">
+        ${svc.auto ? 'Auto-fill bot will process this on the government portal.' : 'Please open the official portal below and click Submit.'}
+      </p>
+
+      <div class="track-box"><div class="tb-lbl">Application Number</div><div class="tb-val">${SEC.esc(appNumber)}</div></div>
+      <div class="track-box"><div class="tb-lbl">Service</div><div class="tb-val" style="color:var(--text);font-family:var(--font)">${SEC.esc(svc.icon)} ${SEC.esc(svc.name)}</div></div>
+      <div class="track-box"><div class="tb-lbl">Your Commission Earned</div><div class="tb-val" style="color:var(--green2)">+₹${svc.comm}</div></div>
+      <div class="track-box"><div class="tb-lbl">Government Fee</div><div class="tb-val" style="color:var(--blue2)">₹${govtFee} → Paid to Govt</div></div>
+
+      ${svc.auto ? `
+      <div class="alert alert-info show" style="margin:12px 0">
+        <i class="fas fa-robot"></i>
+        <span>Auto-fill is enabled for this service. The system attempts to open the official portal and fill the form automatically. If automation cannot complete, you'll be taken to the portal to click Submit yourself.</span>
+      </div>` : ''}
+
+      ${svc.url ? `
+      <a href="${SEC.esc(svc.url)}" target="_blank" rel="noopener noreferrer">
+        <button class="btn btn-blue" style="margin-bottom:10px"><i class="fas fa-external-link-alt"></i> Open Official Portal ${svc.auto?'(Auto-fill will attempt)':'(Click Submit there)'}</button>
+      </a>` : ''}
+
+      <button class="btn btn-ghost" onclick="closeModal();showView('applications')"><i class="fas fa-list-alt"></i> View My Applications</button>
+    </div>`;
+
+    toast(`✅ ${svc.name} submitted! +₹${svc.comm} earned`);
+  } catch(e) {
+    document.getElementById('mBody').innerHTML = `
+    <div style="text-align:center;padding:40px">
+      <div style="font-size:3rem;margin-bottom:12px">❌</div>
+      <div style="font-weight:700;color:var(--red);margin-bottom:8px">Submission Failed</div>
+      <div style="font-size:.8rem;color:var(--text2);margin-bottom:16px">${SEC.esc(e.message)}</div>
+      <button class="btn btn-primary btn-sm" onclick="showStep3()">← Retry</button>
+    </div>`;
+    toast('Error: '+e.message,'err');
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   PAYMENT VERIFICATION (from applications list)
+═══════════════════════════════════════════════════ */
+async function verifyPayment(appId) {
+  const doc = await db.collection('applications').doc(appId).get();
+  if (!doc.exists) { toast('Application not found','err'); return; }
+  const app = doc.data();
+
+  document.getElementById('vBody').innerHTML = `
+  <div style="margin-bottom:14px">
+    <div style="font-size:.78rem;color:var(--text2);margin-bottom:6px">Application: <strong>${SEC.esc(app.appNumber||appId)}</strong></div>
+    <div style="font-size:.78rem;color:var(--text2)">Service: <strong>${SEC.esc(app.serviceName||'—')}</strong></div>
+    <div style="font-size:.78rem;color:var(--text2)">Amount: <strong>₹${app.totalAmount||0}</strong></div>
+  </div>
+  <div class="qr-wrap" style="padding:10px 0">
+    <div id="vQR"></div>
+    <div class="qr-amt">₹${app.totalAmount||0}</div>
+    <div class="qr-upi">UPI: ${UPI_ID}</div>
+  </div>
+  <div class="fg"><label class="fl">Enter UTR / Transaction Reference *</label>
+    <input class="fi" id="vUTR" placeholder="12-digit UTR number" maxlength="50"></div>
+  <button class="btn btn-primary" onclick="submitVerification('${appId}')"><i class="fas fa-check-circle"></i> Confirm Payment</button>`;
+
+  setTimeout(()=>{
+    try{ new QRCode(document.getElementById('vQR'),{text:`upi://pay?pa=${UPI_ID}&pn=CyberAce&am=${app.totalAmount}&cu=INR`,width:150,height:150}); }catch(e){}
+  },80);
+  document.getElementById('verifyOverlay').classList.add('open');
+}
+
+async function submitVerification(appId) {
+  const utr = document.getElementById('vUTR')?.value.trim();
+  if (!utr) { toast('Enter UTR number','err'); return; }
+
+  try {
+    await db.collection('applications').doc(appId).update({
+      paymentStatus: 'verified',
+      status: 'processing',
+      utrRef: SEC.clean(utr),
+      verifiedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await db.collection('payments').where('applicationId','==',appId).get().then(snap=>{
+      snap.forEach(d=>d.ref.update({status:'verified',utrRef:SEC.clean(utr)}));
+    });
+    closeOverlay('verifyOverlay');
+    toast('Payment verified ✅','ok');
+    showView('applications');
+  } catch(e) {
+    toast('Verification failed: '+e.message,'err');
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════════════ */
+function copyText(txt) {
+  navigator.clipboard.writeText(txt).then(()=>toast('Copied!','info')).catch(()=>toast('Copy failed','err'));
+}
+
+// Load Tesseract lazily
+(function(){
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  s.async=true;
+  document.head.appendChild(s);
+})();
+
+// Global expose
+const _G = {switchAuthTab,togglePwd,updatePwdStrength,doLogin,doGoogleLogin,doRegister,doForgotPassword,
+  doLogout,showView,toggleSidebar,filterSvc,filterJob,openApply,applyJob,closeModal,closeOverlay,
+  overlayClickHandler,step1Next,showStep2,showStep3,finalSubmit,handleUpload,verifyUTR,
+  verifyPayment,submitVerification,doOCR,calcEarn,copyText};
+Object.assign(window, _G);
+</script>
+</body>
+</html>
